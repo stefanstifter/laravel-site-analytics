@@ -20,6 +20,7 @@ use Stifter\SiteAnalytics\Console\InstallCommand;
 use Stifter\SiteAnalytics\Console\PruneCommand;
 use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
 use Stifter\SiteAnalytics\Http\Controllers\RecordClickController;
+use Stifter\SiteAnalytics\Http\Middleware\RecordAgentRequest;
 use Stifter\SiteAnalytics\Http\Middleware\RecordPageView;
 
 class SiteAnalyticsServiceProvider extends ServiceProvider
@@ -59,11 +60,13 @@ class SiteAnalyticsServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/site-analytics.php', 'site-analytics');
 
         $this->app->singleton(CountryDatabase::class);
+        $this->app->singleton(AgentRecorder::class);
     }
 
     public function boot(): void
     {
         $this->registerMiddleware();
+        $this->registerAgentMiddleware();
 
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'site-analytics');
@@ -126,6 +129,38 @@ class SiteAnalyticsServiceProvider extends ServiceProvider
             ->middleware(['web', 'throttle:site-analytics-clicks'])
             ->withoutMiddleware(array_values(array_filter([PreventRequestForgery::class, ValidateCsrfToken::class], 'class_exists')))
             ->name(self::CLICK_ROUTE);
+    }
+
+    /**
+     * Register the agent request middleware as "site-analytics.agents", and add it to every request ("global"), to a middleware group, or nowhere.
+     */
+    private function registerAgentMiddleware(): void
+    {
+        $router = $this->app->make(Router::class);
+
+        $router->aliasMiddleware('site-analytics.agents', RecordAgentRequest::class);
+
+        $track = config('site-analytics.agents.track', 'global');
+
+        if (! config('site-analytics.agents.enabled', true) || ! is_string($track) || $track === '') {
+            return;
+        }
+
+        $kernel = $this->app->make(HttpKernel::class);
+
+        if ($track === 'global') {
+            if ($kernel instanceof FoundationHttpKernel) {
+                $kernel->pushMiddleware(RecordAgentRequest::class);
+            }
+
+            return;
+        }
+
+        if ($kernel instanceof FoundationHttpKernel) {
+            $kernel->appendMiddlewareToGroup($track, RecordAgentRequest::class);
+        } else {
+            $router->pushMiddlewareToGroup($track, RecordAgentRequest::class);
+        }
     }
 
     /**
