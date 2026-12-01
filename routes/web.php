@@ -2,6 +2,7 @@
 
 use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
+use Stifter\SiteAnalytics\Http\Controllers\AgentsController;
 use Stifter\SiteAnalytics\Http\Controllers\ClicksController;
 use Stifter\SiteAnalytics\Http\Controllers\OverviewController;
 use Stifter\SiteAnalytics\Http\Controllers\SearchesController;
@@ -13,6 +14,10 @@ Route::get('searches', SearchesController::class)->name('searches');
 
 if (config('site-analytics.clicks.enabled', true)) {
     Route::get('clicks', ClicksController::class)->name('clicks');
+}
+
+if (config('site-analytics.agents.enabled', true)) {
+    Route::get('agents', AgentsController::class)->name('agents');
 }
 
 Route::get('users', RedirectController::class)
