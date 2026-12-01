@@ -49,6 +49,11 @@ final class AgentRecorder
      */
     private const RECORDED = 'site-analytics.agent-request';
 
+    /**
+     * Files sites often keep in public/, where the web server serves them without Laravel.
+     */
+    private const STATIC_FILES = ['robots.txt', 'llms.txt', 'llms-full.txt', 'sitemap.xml'];
+
     private const MARKDOWN_TYPES = ['text/markdown', 'text/x-markdown'];
 
     private const URI_LENGTH = 255;
@@ -330,7 +335,17 @@ final class AgentRecorder
         return $host === '' ? null : substr($host, 0, 100);
     }
 
-    private function tableIsMissing(): bool
+    /**
+     * Files in public/ the web server answers without Laravel, so requests for them cannot be counted.
+     *
+     * @return array<int, string>
+     */
+    public static function staticFiles(): array
+    {
+        return array_values(array_filter(self::STATIC_FILES, fn (string $file): bool => is_file(public_path($file))));
+    }
+
+    public function tableIsMissing(): bool
     {
         try {
             return ! Schema::hasTable((new AgentRequest)->getTable());

@@ -4,8 +4,11 @@ namespace Stifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
+use Stifter\SiteAnalytics\Models\AgentRequest;
 use Stifter\SiteAnalytics\Models\AnalyticsEvent;
 use Stifter\SiteAnalytics\Models\PageView;
 use Stifter\SiteAnalytics\Tests\Concerns\UsesCountryDatabase;
@@ -150,7 +153,7 @@ class SystemPageTest extends TestCase
 
         $this->post(self::URL.'/prune')
             ->assertRedirect(self::URL)
-            ->assertSessionHas('site-analytics.flash', ['type' => 'success', 'message' => 'Deleted 1 expired event and 0 expired clicks.']);
+            ->assertSessionHas('site-analytics.flash', ['type' => 'success', 'message' => 'Deleted 1 expired event, 0 expired clicks and 0 expired agent requests.']);
 
         $this->assertSame([$recent->id], AnalyticsEvent::query()->pluck('id')->all());
     }
@@ -171,5 +174,45 @@ class SystemPageTest extends TestCase
 
         Http::assertNothingSent();
         $this->assertModelExists($event);
+    }
+
+    public function test_it_shows_agent_tracking_stored_agent_requests_and_static_files(): void
+    {
+        AgentRequest::factory()->count(2)->create(['created_at' => now()->subMinutes(5)]);
+        File::put(public_path('llms.txt'), '# Static');
+
+        try {
+            $this->get(self::URL)
+                ->assertOk()
+                ->assertSee('data-agent-tracking="on"', false)
+                ->assertSee('Every request, including paths no route answers')
+                ->assertSee('Last request 5 minutes ago')
+                ->assertSee('robots.txt, llms.txt')
+                ->assertSee('data-static-file="llms.txt"', false)
+                ->assertDontSee('data-static-file="robots.txt"', false)
+                ->assertSee('data-agent-request-count="2"', false)
+                ->assertDontSee('data-agent-table-missing', false);
+        } finally {
+            File::delete(public_path('llms.txt'));
+        }
+    }
+
+    public function test_it_asks_to_migrate_while_the_agent_requests_table_is_missing(): void
+    {
+        Schema::drop('analytics_agent_requests');
+
+        $this->get(self::URL)
+            ->assertOk()
+            ->assertSee('data-agent-table-missing', false)
+            ->assertSee('data-agent-request-count=""', false);
+
+        $this->post(self::URL.'/prune')->assertRedirect(self::URL);
+    }
+
+    public function test_agent_tracking_shows_as_off_when_switched_off(): void
+    {
+        config(['site-analytics.agents.enabled' => false]);
+
+        $this->get(self::URL)->assertOk()->assertSee('data-agent-tracking="off"', false);
     }
 }
