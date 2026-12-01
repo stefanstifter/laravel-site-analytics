@@ -29,13 +29,30 @@ return [
     'ignore_robots' => true,
 
     /**
-     * Bots and AI agents. "user_agents" adds to or overrides the package's list in resources/agents.php and is checked first:
+     * Requests by bots and AI agents, shown on the Agents tab. Recorded at any status, after the response is sent:
+     * - "paths": machine-readable files, as path pattern => kind. Added to the package's robots.txt, llms.txt, llms-full.txt,
+     *   sitemap and .well-known agent files; ['robots.txt' => false] switches one off, ['docs/*.json' => 'docs'] adds one.
+     * - "markdown": responses served as text/markdown, and requests asking for Markdown with Accept: text/markdown or a .md path.
+     * - "html_page_views": HTML pages fetched by AI agents. True for coding agents, AI assistants, browser agents, AI search and
+     *   AI training; or a list of categories, e.g. add 'search_engine' and 'other_bot' to count every bot's page fetches here.
+     * "track" is 'global' to also see requests no route answers (404s), a middleware group such as 'web', or null for routes
+     * with the "site-analytics.agents" middleware only. "retention_days" null keeps rows until deleted, like page views.
+     * The same rules as for page views apply (exclude, ignored_ips, ignore_authenticated), except ignore_robots.
+     * Files the web server or a CDN cache serves without Laravel, such as public/robots.txt, cannot be counted.
+     *
+     * "user_agents" adds to or overrides the package's agent list in resources/agents.php and is checked first:
      * ['pattern' => '/acme-fetcher\//i', 'name' => 'Acme Fetcher', 'operator' => 'Acme', 'category' => 'coding_agent'].
      * Categories: coding_agent, ai_assistant, browser_agent, ai_search, ai_training, search_engine, other_bot.
      * Anything the list names counts as a robot, e.g. Claude Code, Cursor and OpenCode.
      * "ai_referrers" adds referrer hosts or utm_source values to the Overview's AI assistants, e.g. ['chat.example.ai' => 'Example AI'].
      */
     'agents' => [
+        'enabled' => env('ANALYTICS_AGENTS', true),
+        'track' => 'global',
+        'paths' => [],
+        'markdown' => true,
+        'html_page_views' => true,
+        'retention_days' => null,
         'user_agents' => [],
         'ai_referrers' => [],
     ],

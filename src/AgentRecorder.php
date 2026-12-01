@@ -1,0 +1,365 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Stifter\SiteAnalytics;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Stifter\SiteAnalytics\Detection\Agent;
+use Stifter\SiteAnalytics\Detection\UserAgent;
+use Stifter\SiteAnalytics\Models\AgentRequest;
+use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
+
+/**
+ * Records requests for machine-readable files, for Markdown and, optionally, HTML pages fetched by AI agents.
+ * Deciding is a few string checks on the request and response; the row is written after the response is sent,
+ * and nothing here ever throws into the request. Without the table (migrations not run yet) it stays silent.
+ */
+final class AgentRecorder
+{
+    /**
+     * The package's path patterns, matched with Str::is() against the path without leading slash, and their kind.
+     *
+     * @var array<string, string>
+     */
+    public const DEFAULT_PATHS = [
+        'robots.txt' => AgentRequest::ROBOTS,
+        'llms.txt' => AgentRequest::LLMS,
+        '*/llms.txt' => AgentRequest::LLMS,
+        'llms-full.txt' => AgentRequest::LLMS_FULL,
+        '*/llms-full.txt' => AgentRequest::LLMS_FULL,
+        'sitemap.xml' => AgentRequest::SITEMAP,
+        'sitemap*.xml' => AgentRequest::SITEMAP,
+        'sitemaps/*' => AgentRequest::SITEMAP,
+        '.well-known/mcp*' => AgentRequest::MCP_CARD,
+        '.well-known/agent-card.json' => AgentRequest::AGENT_CARD,
+        '.well-known/agent.json' => AgentRequest::AGENT_CARD,
+        '.well-known/skills/*' => AgentRequest::SKILLS,
+        '.well-known/agent-skills/*' => AgentRequest::SKILLS,
+        '.well-known/api-catalog' => AgentRequest::API_CATALOG,
+    ];
+
+    /**
+     * Request attribute that keeps a request from being recorded twice, e.g. by the global middleware and a route alias.
+     */
+    private const RECORDED = 'site-analytics.agent-request';
+
+    /**
+     * Files sites often keep in public/, where the web server serves them without Laravel.
+     */
+    private const STATIC_FILES = ['robots.txt', 'llms.txt', 'llms-full.txt', 'sitemap.xml'];
+
+    private const MARKDOWN_TYPES = ['text/markdown', 'text/x-markdown'];
+
+    private const URI_LENGTH = 255;
+
+    /**
+     * After a write failed because the table is missing, how long to skip writes before trying again.
+     */
+    private const MISSING_TABLE_PAUSE_SECONDS = 300;
+
+    private ?int $tableMissingSince = null;
+
+    /**
+     * Requests waiting to be written once the response has been sent.
+     *
+     * @var array<int, array{0: Request, 1: array<string, string|int|null>}>
+     */
+    private array $pending = [];
+
+    public function __construct(private readonly VisitorIdentifier $visitorIdentifier) {}
+
+    /**
+     * Record the request after the response is sent, if it is one the Agents tab counts.
+     */
+    public function recordAfterResponse(Request $request, Response $response): void
+    {
+        if ($request->attributes->getBoolean(self::RECORDED)) {
+            return;
+        }
+
+        $request->attributes->set(self::RECORDED, true);
+
+        try {
+            $attributes = $this->attributes($request, $response);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return;
+        }
+
+        if ($attributes === null) {
+            return;
+        }
+
+        if ($this->pending === []) {
+            app()->terminating(fn () => $this->storePending());
+        }
+
+        $this->pending[] = [$request, $attributes];
+    }
+
+    /**
+     * Write the rows of the requests handled so far. Runs once the response has been sent.
+     */
+    public function storePending(): void
+    {
+        $pending = $this->pending;
+        $this->pending = [];
+
+        foreach ($pending as [$request, $attributes]) {
+            $this->store($request, $attributes);
+        }
+    }
+
+    /**
+     * What to store for this request, or null if it is not recorded.
+     *
+     * @return array<string, string|int|null>|null
+     */
+    public function attributes(Request $request, Response $response): ?array
+    {
+        if (! $this->shouldTrack($request)) {
+            return null;
+        }
+
+        $path = $request->decodedPath();
+        $format = $this->format($response);
+        $via = $this->markdownAskedVia($request, $path);
+        $userAgent = UserAgent::fromRequest($request);
+
+        $kind = $this->kindForPath($path) ?? match (true) {
+            ! config('site-analytics.agents.markdown', true) => null,
+            $format === 'markdown', $via !== null => AgentRequest::MARKDOWN,
+            default => null,
+        } ?? ($this->isAgentPage($request, $response, $format, $userAgent) ? AgentRequest::PAGE : null);
+
+        if ($kind === null) {
+            return null;
+        }
+
+        $agent = $userAgent->agent();
+
+        return [
+            'kind' => mb_substr($kind, 0, 20),
+            'uri' => mb_substr(str_replace($request->root(), '', $request->url()) ?: '/', 0, self::URI_LENGTH),
+            'status' => $response->getStatusCode(),
+            'format' => $format,
+            'via' => $via,
+            'agent' => $agent?->name,
+            'category' => $agent->category ?? AgentRequest::UNIDENTIFIED,
+            'operator' => $agent?->operator,
+            'signature_agent' => $this->signatureAgent($request),
+            'host' => $request->getHost(),
+        ];
+    }
+
+    /**
+     * Write the row. Failures are reported, never thrown; a missing table is not even reported.
+     *
+     * @param  array<string, string|int|null>  $attributes
+     */
+    public function store(Request $request, array $attributes): ?AgentRequest
+    {
+        if ($this->tableMissingSince !== null && time() - $this->tableMissingSince < self::MISSING_TABLE_PAUSE_SECONDS) {
+            return null;
+        }
+
+        try {
+            $agentRequest = AgentRequest::query()->create([
+                ...$attributes,
+                'visitor' => $this->visitorIdentifier->identify($request),
+            ]);
+            $this->tableMissingSince = null;
+        } catch (Throwable $exception) {
+            if ($this->tableIsMissing()) {
+                $this->tableMissingSince = time();
+            } else {
+                report($exception);
+            }
+
+            return null;
+        }
+
+        $this->pruneExpiredByLottery();
+
+        return $agentRequest;
+    }
+
+    /**
+     * Delete agent requests older than agents.retention_days. Null keeps them, like page views.
+     */
+    public function pruneExpired(): int
+    {
+        $days = config('site-analytics.agents.retention_days');
+
+        if ($days === null || $this->tableIsMissing()) {
+            return 0;
+        }
+
+        return AgentRequest::query()->where('created_at', '<', CarbonImmutable::now()->subDays((int) $days))->delete();
+    }
+
+    /**
+     * The package's path patterns with the app's "agents.paths" merged over them. A pattern set to false is dropped.
+     *
+     * @return array<string, string>
+     */
+    public static function paths(): array
+    {
+        $paths = config('site-analytics.agents.paths', []);
+
+        return array_filter(
+            [...self::DEFAULT_PATHS, ...(is_array($paths) ? $paths : [])],
+            fn (mixed $kind, mixed $pattern): bool => is_string($kind) && $kind !== '' && is_string($pattern) && $pattern !== '',
+            ARRAY_FILTER_USE_BOTH,
+        );
+    }
+
+    public function kindForPath(string $path): ?string
+    {
+        $path = ltrim($path, '/');
+
+        foreach (self::paths() as $pattern => $kind) {
+            if (Str::is(ltrim($pattern, '/'), $path)) {
+                return $kind;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The same rules as for page views, apart from ignore_robots: recording bots is the point.
+     */
+    private function shouldTrack(Request $request): bool
+    {
+        return config('site-analytics.enabled')
+            && config('site-analytics.agents.enabled', true)
+            && in_array($request->getMethod(), ['GET', 'HEAD'], true)
+            && ! in_array($request->ip(), config('site-analytics.ignored_ips', []), true)
+            && ! $this->isExcluded($request)
+            && ! (config('site-analytics.ignore_authenticated') && $request->hasSession() && $request->user() !== null);
+    }
+
+    private function isExcluded(Request $request): bool
+    {
+        foreach (config('site-analytics.exclude', []) as $pattern) {
+            $pattern = $pattern === '/' ? $pattern : trim((string) $pattern, '/');
+
+            if ($request->fullUrlIs($pattern) || $request->is($pattern)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * How the request asked for Markdown: "extension" for a .md path, "accept" for text/markdown in the Accept header
+     * with a quality above zero. A bare *\/* asks for nothing in particular.
+     */
+    private function markdownAskedVia(Request $request, string $path): ?string
+    {
+        if (str_ends_with(strtolower($path), '.md')) {
+            return 'extension';
+        }
+
+        foreach (explode(',', (string) $request->headers->get('Accept')) as $range) {
+            $parts = array_map('trim', explode(';', strtolower($range)));
+
+            if (! in_array($parts[0], self::MARKDOWN_TYPES, true)) {
+                continue;
+            }
+
+            foreach (array_slice($parts, 1) as $parameter) {
+                if (str_starts_with($parameter, 'q=') && (float) substr($parameter, 2) <= 0) {
+                    continue 2;
+                }
+            }
+
+            return 'accept';
+        }
+
+        return null;
+    }
+
+    private function format(Response $response): string
+    {
+        $type = strtolower((string) $response->headers->get('Content-Type'));
+
+        return match (true) {
+            Str::contains($type, self::MARKDOWN_TYPES) => 'markdown',
+            str_contains($type, 'html') => 'html',
+            str_contains($type, 'json') => 'json',
+            str_contains($type, 'xml') => 'xml',
+            str_starts_with($type, 'text/') => 'text',
+            default => 'other',
+        };
+    }
+
+    /**
+     * A successful HTML page, not prefetched, fetched by an agent of a category "agents.html_page_views" covers.
+     */
+    private function isAgentPage(Request $request, Response $response, string $format, UserAgent $userAgent): bool
+    {
+        $setting = config('site-analytics.agents.html_page_views', true);
+        $categories = $setting === true ? Agent::AI_CATEGORIES : (is_array($setting) ? $setting : []);
+
+        return $categories !== []
+            && $format === 'html'
+            && $response->isSuccessful()
+            && ! str_contains(strtolower($request->headers->get('Sec-Purpose', $request->headers->get('Purpose', ''))), 'prefetch')
+            && in_array($userAgent->agent()?->category, $categories, true);
+    }
+
+    /**
+     * The host in the Signature-Agent header (Web Bot Auth), e.g. "chatgpt.com". Only a claim: the signature is not verified.
+     */
+    private function signatureAgent(Request $request): ?string
+    {
+        $value = trim((string) $request->headers->get('Signature-Agent'), " \t\"");
+
+        if ($value === '') {
+            return null;
+        }
+
+        $host = str_contains($value, '://') ? parse_url($value, PHP_URL_HOST) : strtok($value, '/');
+        $host = strtolower((string) preg_replace('/[^A-Za-z0-9.\-]/', '', (string) $host));
+
+        return $host === '' ? null : substr($host, 0, 100);
+    }
+
+    /**
+     * Files in public/ the web server answers without Laravel, so requests for them cannot be counted.
+     *
+     * @return array<int, string>
+     */
+    public static function staticFiles(): array
+    {
+        return array_values(array_filter(self::STATIC_FILES, fn (string $file): bool => is_file(public_path($file))));
+    }
+
+    public function tableIsMissing(): bool
+    {
+        try {
+            return ! Schema::hasTable((new AgentRequest)->getTable());
+        } catch (Throwable) {
+            return true;
+        }
+    }
+
+    private function pruneExpiredByLottery(): void
+    {
+        [$hits, $outOf] = config('site-analytics.prune_lottery', [1, 100]);
+
+        if (random_int(1, max(1, (int) $outOf)) <= (int) $hits) {
+            $this->pruneExpired();
+        }
+    }
+}
