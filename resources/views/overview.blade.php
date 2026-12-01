@@ -1,7 +1,10 @@
 <x-site-analytics::layout :title="__('Overview')" :period="$period" :description="__('How many people visit, where they come from and what they look at.')">
-    <x-site-analytics::stats :count="2 + (int) isset($summary['website_clicks']) + (int) isset($summary['searches']) + (int) isset($summary['clicks']) + (int) isset($summary['bot_page_views'])">
+    <x-site-analytics::stats :count="2 + (int) isset($summary['website_clicks']) + (int) isset($summary['searches']) + (int) isset($summary['clicks']) + (int) isset($summary['bot_page_views']) + (int) isset($summary['ai_visitors'])">
         <x-site-analytics::stat :label="__('Visitors')" :value="number_format($summary['total_visitors'])" :hint="__('Sum of daily visitors')" data-summary-visitors="{{ $summary['total_visitors'] }}" />
         <x-site-analytics::stat :label="__('Page Views')" :value="number_format($summary['page_views'])" data-summary-page-views="{{ $summary['page_views'] }}" />
+        @isset($summary['ai_visitors'])
+            <x-site-analytics::stat :label="__('From AI Assistants')" :value="number_format($summary['ai_visitors'])" :hint="__('Visitors from ChatGPT, Perplexity and others')" data-summary-ai-visitors="{{ $summary['ai_visitors'] }}" />
+        @endisset
         @isset($summary['website_clicks'])
             <x-site-analytics::stat :label="__('Website Clicks')" :value="number_format($summary['website_clicks'])" :hint="__('Visitors sent to external sites')" data-summary-website-clicks="{{ $summary['website_clicks'] }}" />
         @endisset
@@ -41,6 +44,12 @@
         <x-site-analytics::panel :title="__('Referrers')" data-panel="referrers">
             <x-slot:actions><span class="sa-caps">{{ __('Visitors') }}</span></x-slot:actions>
             <x-site-analytics::ranked-list :items="$referrers" :empty="__('No visitors arrived from other sites in this period.')" :link="fn (string $host): ?string => str_contains($host, '://') ? null : 'https://'.$host" />
+        </x-site-analytics::panel>
+
+        <x-site-analytics::panel :title="__('AI Assistants')" data-panel="ai-assistants">
+            <x-slot:actions><span class="sa-caps">{{ __('Visitors') }}</span></x-slot:actions>
+            <x-site-analytics::ranked-list :items="$aiAssistants" :empty="__('No visitors arrived from AI assistants in this period.')" />
+            <p class="sa-note">{{ __('From links in ChatGPT, Perplexity, Copilot, Gemini, Claude and others. Many assistant apps send no referrer, so there may be more.') }}</p>
         </x-site-analytics::panel>
 
         <x-site-analytics::panel :title="__('Countries')" data-panel="countries">

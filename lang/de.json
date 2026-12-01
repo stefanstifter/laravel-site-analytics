@@ -160,5 +160,11 @@
     "Other bots": "Andere Bots",
     "Search engines": "Suchmaschinen",
     "Top Bots": "Häufigste Bots",
-    "Unidentified bots": "Nicht erkannte Bots"
+    "Unidentified bots": "Nicht erkannte Bots",
+    "AI": "KI",
+    "AI Assistants": "KI-Assistenten",
+    "From AI Assistants": "Von KI-Assistenten",
+    "From links in ChatGPT, Perplexity, Copilot, Gemini, Claude and others. Many assistant apps send no referrer, so there may be more.": "Über Links in ChatGPT, Perplexity, Copilot, Gemini, Claude und anderen. Viele Assistenten-Apps senden keinen Verweis, es können also mehr sein.",
+    "No visitors arrived from AI assistants in this period.": "In diesem Zeitraum kamen keine Besucher von KI-Assistenten.",
+    "Visitors from ChatGPT, Perplexity and others": "Besucher von ChatGPT, Perplexity und anderen"
 }

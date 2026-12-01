@@ -318,6 +318,13 @@
     font-size: 0.875rem;
 }
 
+.sa-bar-name {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    min-width: 0;
+}
+
 .sa-bar-label {
     overflow: hidden;
     color: var(--sa-text-soft);
@@ -426,6 +433,14 @@ a.sa-bar-label:hover {
     vertical-align: middle;
 }
 
+
+.sa-badge-small {
+    margin-inline-start: 0;
+    padding: 0 0.375rem;
+    background: var(--sa-accent-soft);
+    color: var(--sa-text-soft);
+    font-size: 0.6875rem;
+}
 
 .sa-badge-ok {
     background: var(--sa-success-bg);

@@ -15,6 +15,7 @@
                     :value="number_format($item['visitors'])"
                     :share="$item['share']"
                     :href="$link ? $link($item['label']) : null"
+                    :badge="$item['badge'] ?? null"
                 />
             </li>
         @endforeach

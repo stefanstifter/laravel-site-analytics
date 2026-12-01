@@ -86,4 +86,45 @@ class OverviewReportTest extends TestCase
         $this->assertArrayNotHasKey('bot_page_views', $data['summary']);
         $this->assertSame(0, $data['bots']['page_views']);
     }
+
+    public function test_visits_from_ai_assistants_are_grouped_by_referrer_app_and_utm_source(): void
+    {
+        config()->set('site-analytics.agents.ai_referrers', ['chat.example.ai' => 'Example AI']);
+        PageView::factory()->create(['visitor' => 'a', 'source' => 'chatgpt.com']);
+        PageView::factory()->create(['visitor' => 'a', 'source' => null, 'utm_source' => 'chatgpt.com']);
+        PageView::factory()->create(['visitor' => 'b', 'source' => 'chat.openai.com']);
+        PageView::factory()->create(['visitor' => 'c', 'source' => null, 'utm_source' => 'ChatGPT.com']);
+        PageView::factory()->create(['visitor' => 'd', 'source' => 'android-app://com.openai.chatgpt/']);
+        PageView::factory()->create(['visitor' => 'e', 'source' => 'perplexity.ai']);
+        PageView::factory()->create(['visitor' => 'f', 'source' => 'copilot.microsoft.com']);
+        PageView::factory()->create(['visitor' => 'g', 'source' => 'gemini.google.com']);
+        PageView::factory()->create(['visitor' => 'h', 'source' => 'claude.ai']);
+        PageView::factory()->create(['visitor' => 'i', 'source' => 'chat.example.ai']);
+        PageView::factory()->create(['visitor' => 'j', 'source' => 'google.com']);
+        PageView::factory()->create(['visitor' => 'k', 'source' => 'chatgpt.com', 'device' => 'robot']);
+        PageView::factory()->create(['visitor' => 'l', 'source' => 'chatgpt.com', 'created_at' => now()->subDays(40)]);
+
+        $data = app(OverviewController::class)(Request::create('/'))->getData();
+
+        $this->assertSame(9, $data['summary']['ai_visitors']);
+        $this->assertSame(
+            ['ChatGPT' => 4, 'Claude' => 1, 'Copilot' => 1, 'Example AI' => 1, 'Gemini' => 1, 'Perplexity' => 1],
+            $data['aiAssistants']->pluck('visitors', 'label')->all(),
+        );
+        $this->assertSame(5, $data['aiAssistants']->first()['page_views']);
+        $this->assertSame(
+            ['chatgpt.com' => 'AI', 'google.com' => null],
+            $data['referrers']->whereIn('label', ['chatgpt.com', 'google.com'])->pluck('badge', 'label')->sortKeys()->all(),
+        );
+    }
+
+    public function test_without_visits_from_ai_assistants_there_is_no_ai_stat(): void
+    {
+        PageView::factory()->create(['source' => 'google.com']);
+
+        $data = app(OverviewController::class)(Request::create('/'))->getData();
+
+        $this->assertArrayNotHasKey('ai_visitors', $data['summary']);
+        $this->assertTrue($data['aiAssistants']->isEmpty());
+    }
 }

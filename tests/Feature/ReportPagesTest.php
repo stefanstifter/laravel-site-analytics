@@ -60,6 +60,22 @@ class ReportPagesTest extends TestCase
             ->assertSee('Claude Code · Coding agents');
     }
 
+    public function test_the_overview_shows_visitors_from_ai_assistants(): void
+    {
+        $this->get('/dashboard/analytics')
+            ->assertOk()
+            ->assertSee('No visitors arrived from AI assistants in this period.')
+            ->assertDontSee('data-summary-ai-visitors', false);
+
+        PageView::factory()->create(['visitor' => 'a', 'source' => 'perplexity.ai']);
+
+        $this->get('/dashboard/analytics')
+            ->assertOk()
+            ->assertSee('data-summary-ai-visitors="1"', false)
+            ->assertSee('data-ranked-item="Perplexity"', false)
+            ->assertSee('data-badge>AI</span>', false);
+    }
+
     public function test_the_overview_renders_as_a_standalone_page_with_its_own_styles(): void
     {
         PageView::factory()->create(['visitor' => 'a', 'uri' => '/pricing', 'source' => 'example.org', 'country_code' => 'AT']);

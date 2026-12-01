@@ -11,6 +11,7 @@ use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
 use Stifter\SiteAnalytics\Models\AnalyticsEvent;
 use Stifter\SiteAnalytics\Models\Click;
 use Stifter\SiteAnalytics\Models\PageView;
+use Stifter\SiteAnalytics\Reports\AiReferrers;
 use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
 use Stifter\SiteAnalytics\Reports\Bots;
 use Stifter\SiteAnalytics\Reports\DailyChart;
@@ -49,6 +50,7 @@ class OverviewController
         $peakDay = $days->sortByDesc('visitors')->first();
         $devices = $this->devices($period);
         $bots = Bots::forPeriod($period);
+        $aiReferrers = AiReferrers::forPeriod($period);
 
         return view('site-analytics::overview', [
             'period' => $period->days,
@@ -59,7 +61,9 @@ class OverviewController
             ])),
             'devices' => $devices,
             'pages' => $this->ranked($period->humanPageViews()->select('uri as label')->groupBy('uri')),
-            'referrers' => $this->ranked($period->humanPageViews()->select('source as label')->whereNotNull('source')->where('source', '!=', '')->groupBy('source')),
+            'referrers' => $this->ranked($period->humanPageViews()->select('source as label')->whereNotNull('source')->where('source', '!=', '')->groupBy('source'))
+                ->map(fn (array $row): array => [...$row, 'badge' => AiReferrers::label($row['label'], null) === null ? null : __('AI')]),
+            'aiAssistants' => $aiReferrers['assistants'],
             'campaigns' => $this->campaigns($period),
             'countries' => $this->ranked($period->humanPageViews()->select('country_code as label')->groupBy('country_code'))
                 ->map(fn (array $row): array => [...$row, 'key' => $row['label'] ?: 'unknown', 'label' => Country::label($row['label'] ?: null)]),
@@ -71,6 +75,7 @@ class OverviewController
                 'peak_visitors' => $peakDay['visitors'] ?? 0,
                 'peak_day' => $peakDay['label'] ?? null,
                 'page_views' => $totalPageViews,
+                ...($aiReferrers['visitors'] > 0 ? ['ai_visitors' => $aiReferrers['visitors']] : []),
                 ...$this->eventTotals($period),
                 ...$this->clickTotal($period),
                 ...$this->botTotal($bots['page_views'], $totalPageViews),

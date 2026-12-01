@@ -33,9 +33,11 @@ return [
      * ['pattern' => '/acme-fetcher\//i', 'name' => 'Acme Fetcher', 'operator' => 'Acme', 'category' => 'coding_agent'].
      * Categories: coding_agent, ai_assistant, browser_agent, ai_search, ai_training, search_engine, other_bot.
      * Anything the list names counts as a robot, e.g. Claude Code, Cursor and OpenCode.
+     * "ai_referrers" adds referrer hosts or utm_source values to the Overview's AI assistants, e.g. ['chat.example.ai' => 'Example AI'].
      */
     'agents' => [
         'user_agents' => [],
+        'ai_referrers' => [],
     ],
 
     /**
