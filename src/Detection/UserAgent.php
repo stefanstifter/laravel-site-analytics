@@ -25,9 +25,21 @@ final class UserAgent
 
     public function __construct(private readonly string $userAgent) {}
 
+    /**
+     * The request's user agent, classified once per request and shared by the page view and agent middlewares.
+     */
     public static function fromRequest(Request $request): self
     {
-        return new self((string) $request->userAgent());
+        $userAgent = (string) $request->userAgent();
+        $shared = $request->attributes->get(self::class);
+
+        if ($shared instanceof self && $shared->userAgent === $userAgent) {
+            return $shared;
+        }
+
+        $request->attributes->set(self::class, $instance = new self($userAgent));
+
+        return $instance;
     }
 
     /**
