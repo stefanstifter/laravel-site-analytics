@@ -6,9 +6,10 @@ Privacy-friendly page view and event tracking for Laravel, with report pages tha
 - Visitor countries from a local IP database. IPs never leave the server and are never stored
 - Bots and logged-in users are ignored by default (you know you visit your own site a lot). Count bots apart from visitors if you like, by kind: coding agents, AI assistants, AI crawlers, search engines
 - Visitors from ChatGPT, Perplexity, Copilot, Gemini, Claude and other AI assistants, grouped on the Overview
+- Which bots and AI agents fetch your robots.txt, llms.txt, sitemaps, `.well-known` files, Markdown and pages, and which of those files they look for in vain
 - Click tracking for links and buttons with a 1 KB inline script and two data attributes, plus every link to another site
 - Events and search tracking that merges keystrokes into one search
-- Overview, Searches and Clicks reports in English and German, plus room for your own tabs
+- Overview, Searches, Clicks and Agents reports in English and German, plus room for your own tabs
 - A System page that shows what is tracked and keeps the country database up to date
 
 ## Installation
@@ -107,6 +108,42 @@ Add your own agents, or rename and recategorise the package's, in `agents.user_a
 
 The Overview also groups visitors who came from AI assistants, by referrer (`chatgpt.com`, `perplexity.ai`, `copilot.microsoft.com`, `gemini.google.com`, `claude.ai` and others, plus their Android apps) or by `utm_source` (ChatGPT adds `utm_source=chatgpt.com` to links). This works for page views recorded before, too. Many assistant apps send no referrer, so the numbers are a lower bound. Add more in `agents.ai_referrers`, e.g. `['chat.example.ai' => 'Example AI']`.
 
+## Agents
+
+The Agents tab shows which machines read your site the way agents do: who fetches `robots.txt`, `llms.txt`, `llms-full.txt`, sitemaps and `.well-known` agent files (MCP server card, A2A agent card, agent skills, API catalog), who asks for Markdown and gets it or not, and which HTML pages AI agents fetch. It is on by default and needs no setup beyond `php artisan migrate`.
+
+What is recorded, for GET and HEAD requests:
+
+- Requests for the files above, **at any status**. Requests for files your site does not have show up as "Missing files", the hint that agents would use one.
+- Markdown: responses served as `text/markdown`, and requests asking for it with `Accept: text/markdown` or a `.md` path, whatever they got. "Asked for Markdown and got HTML" tells you whether building Markdown is worth it. A bare `*/*` does not count.
+- HTML pages fetched by AI agents: coding agents, AI assistants, browser agents, AI search and AI training crawlers (`agents.html_page_views`). Set it to a list of categories, e.g. `['coding_agent', 'search_engine', 'other_bot']`, to choose, or `false` to stop.
+
+Each row holds the kind, path, status, format (`markdown`, `html`, `text`, `xml`, `json`, `other`), how Markdown was asked for, the agent's name and category (see [Bots and AI agents](#bots-and-ai-agents)), the host claimed in a `Signature-Agent` header, and the daily visitor hash. No IP, no full user agent, no query string, no session. Browser-like clients are recorded as "unidentified": a person opening `/llms.txt`, or an agent posing as a browser.
+
+How it works: a global middleware looks at the path, the `Accept` header and the response's content type, which costs a few string comparisons. Matching requests are written after the response is sent, so they never slow it down, and a failing write is reported, never thrown. Until the migration has run, nothing is recorded and nothing breaks. `exclude`, `ignored_ips` and `ignore_authenticated` apply, `ignore_robots` does not.
+
+```php
+'agents' => [
+    'enabled' => env('ANALYTICS_AGENTS', true),
+    'track' => 'global',            // or a middleware group such as 'web', or null for the site-analytics.agents middleware only
+    'paths' => [                    // added to the defaults
+        'robots.txt' => false,      // stop counting one
+        'docs/*.json' => 'docs',    // count another, as its own kind
+    ],
+    'markdown' => true,
+    'html_page_views' => true,
+    'retention_days' => null,       // kept until deleted, like page views
+],
+```
+
+`track` must be `'global'` to see requests that no route answers, such as a 404 for `/llms.txt`. Agent requests are kept like page views unless you set `retention_days`; `site-analytics:prune` and "Prune now" honour it.
+
+Known limits:
+
+- **Files the web server serves itself never reach Laravel**, such as Laravel's default `public/robots.txt` or a `public/llms.txt`. The System page and the Agents tab warn about them. To count them, serve them from a route instead, e.g. `Route::get('robots.txt', fn () => response(file_get_contents(resource_path('robots.txt')))->header('Content-Type', 'text/plain'))`, or use your server's access logs.
+- **Responses served from a CDN or proxy cache never reach Laravel either**, so the numbers are a lower bound.
+- Agents name themselves in the user agent. It is not verified (no IP ranges, reverse DNS or Web Bot Auth signatures); the `Signature-Agent` host is only a claim.
+
 ## Countries
 
 Countries are looked up in a local copy of [DB-IP](https://db-ip.com)'s free IP-to-country database (about 8 MB, published monthly, CC BY 4.0). Lookups happen on your server; only the country code is stored.
@@ -134,7 +171,7 @@ Gate::define('manageSiteAnalytics', fn (User $user) => $user->is_owner);
 
 They render as a standalone page. To show them inside your app, set `layout` to a Blade component such as `'layouts.app'` (it gets a `title` and the page as its slot). Set `dark_mode` to `'class'` if your app switches dark mode with a `.dark` class only, as Flux does. Colours are CSS variables, so `.sa { --sa-accent: #e11d48; }` makes them yours.
 
-To add your own tab after Overview, Searches and Clicks, register a route and add it to `extra_navigation`:
+To add your own tab after Overview, Searches, Clicks and Agents, register a route and add it to `extra_navigation`:
 
 ```php
 'extra_navigation' => [
@@ -148,7 +185,7 @@ Build the page with `<x-site-analytics::layout>` and the `stats`, `stat`, `panel
 
 The usual suspects in `config/site-analytics.php`: `enabled` (env `ANALYTICS_ENABLED`), `track_group`, `exclude`, `ignored_ips`, `ignore_robots`, `agents`, `ignore_authenticated`, `clicks`, plus route, layout, extra navigation, retention and `geoip` settings. Each one is documented in the file.
 
-Expired events and clicks are pruned now and then while recording. To prune on a schedule instead, run `site-analytics:prune` daily and set `prune_lottery` to `[0, 1]`.
+Expired events, clicks and agent requests are pruned now and then while recording. To prune on a schedule instead, run `site-analytics:prune` daily and set `prune_lottery` to `[0, 1]`.
 
 ## Changelog
 

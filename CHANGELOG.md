@@ -2,6 +2,19 @@
 
 All notable changes to this package. It follows [Semantic Versioning](https://semver.org); until 1.0, minor versions may break things.
 
+## Unreleased
+
+### Added
+
+- Agents tab: requests for `robots.txt`, `llms.txt`, `llms-full.txt`, sitemaps and `.well-known` agent files at any status, Markdown served or asked for (by `Accept` or `.md`), and HTML pages fetched by AI agents. With stats, requests per day, agents, categories, resources with their statuses, missing files, Markdown, pages and unidentified clients, and drill-down into an agent or category. Run the migrations.
+- A global `RecordAgentRequest` middleware that writes after the response is sent, never throws, and stays silent until the new `analytics_agent_requests` table exists. Also available as the `site-analytics.agents` middleware.
+- `agents` config: `enabled` (env `ANALYTICS_AGENTS`), `track`, `paths`, `markdown`, `html_page_views` and `retention_days` (null keeps rows like page views). On by default.
+- The System page shows agent tracking, static files in `public/` that cannot be counted, and stored agent requests. `site-analytics:prune` and "Prune now" delete expired agent requests.
+
+### Changed
+
+- `site-analytics:prune` and "Prune now" report agent requests too.
+
 ## 0.4.1 - 2026-12-01
 
 ### Added
