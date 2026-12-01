@@ -14,7 +14,7 @@ use Stifter\SiteAnalytics\Database\Factories\PageViewFactory;
  * @property string|null $visitor
  * @property string|null $source
  * @property string|null $country_code ISO 3166-1 alpha-2, e.g. "AT"
- * @property string|null $browser
+ * @property string|null $browser Chrome, Safari, Firefox, Edge or Other. For robots, the agent's name, e.g. "Claude Code" or "python-httpx/0.27.0".
  * @property string|null $device
  * @property string|null $host
  */

@@ -29,6 +29,18 @@ return [
     'ignore_robots' => true,
 
     /**
+     * Bots and AI agents. "user_agents" adds to or overrides the package's list in resources/agents.php and is checked first:
+     * ['pattern' => '/acme-fetcher\//i', 'name' => 'Acme Fetcher', 'operator' => 'Acme', 'category' => 'coding_agent'].
+     * Categories: coding_agent, ai_assistant, browser_agent, ai_search, ai_training, search_engine, other_bot.
+     * Anything the list names counts as a robot, e.g. Claude Code, Cursor and OpenCode.
+     * "ai_referrers" adds referrer hosts or utm_source values to the Overview's AI assistants, e.g. ['chat.example.ai' => 'Example AI'].
+     */
+    'agents' => [
+        'user_agents' => [],
+        'ai_referrers' => [],
+    ],
+
+    /**
      * Clicks on links and buttons, sent by <x-site-analytics::script /> in your layout and shown on the Clicks tab.
      * Mark what to count with data-track-group="Side projects" on a container, or data-track="Hero CTA" on a single link.
      * With "outbound", every link that leaves the site (other hosts, mailto: and tel:) counts too, without markup.

@@ -4,7 +4,8 @@ Privacy-friendly page view and event tracking for Laravel, with report pages tha
 
 - Page views with hashed sessions and a cookie-free daily visitor ID
 - Visitor countries from a local IP database. IPs never leave the server and are never stored
-- Bots and logged-in users are ignored by default (you know you visit your own site a lot)
+- Bots and logged-in users are ignored by default (you know you visit your own site a lot). Count bots apart from visitors if you like, by kind: coding agents, AI assistants, AI crawlers, search engines
+- Visitors from ChatGPT, Perplexity, Copilot, Gemini, Claude and other AI assistants, grouped on the Overview
 - Click tracking for links and buttons with a 1 KB inline script and two data attributes, plus every link to another site
 - Events and search tracking that merges keystrokes into one search
 - Overview, Searches and Clicks reports in English and German, plus room for your own tabs
@@ -88,6 +89,24 @@ The script takes your CSP nonce with `nonce="…"`, and uses Vite's nonce when o
 SiteAnalytics::click('AI Agent', group: 'Side projects', href: $url);
 ```
 
+## Bots and AI agents
+
+Bots never count as visitors. A bot is anything [CrawlerDetect](https://github.com/JayBizzle/Crawler-Detect) knows, plus the AI agents in [resources/agents.php](resources/agents.php): coding agents such as Claude Code, Cursor, OpenCode, GitHub Copilot and Codex, AI assistants fetching a page for someone (ChatGPT-User, Claude-User, Perplexity-User), AI search and training crawlers (OAI-SearchBot, GPTBot, ClaudeBot) and search engines.
+
+By default their page views are not recorded. Set `ignore_robots` to `false` to count them apart from your visitors: the Overview then shows bot page views and their share of all page views, split into coding agents, AI assistants, browser agents, AI search, AI training, search engines and other bots, and the top bots by name. Bots outside the list are named by their product and version, e.g. `python-httpx/0.27.0`, nothing else from the user agent. Bots name themselves in the user agent, which anyone can fake; the package does not verify them.
+
+Add your own agents, or rename and recategorise the package's, in `agents.user_agents`. They are checked first:
+
+```php
+'agents' => [
+    'user_agents' => [
+        ['pattern' => '/acme-fetcher\//i', 'name' => 'Acme Fetcher', 'operator' => 'Acme', 'category' => 'coding_agent'],
+    ],
+],
+```
+
+The Overview also groups visitors who came from AI assistants, by referrer (`chatgpt.com`, `perplexity.ai`, `copilot.microsoft.com`, `gemini.google.com`, `claude.ai` and others, plus their Android apps) or by `utm_source` (ChatGPT adds `utm_source=chatgpt.com` to links). This works for page views recorded before, too. Many assistant apps send no referrer, so the numbers are a lower bound. Add more in `agents.ai_referrers`, e.g. `['chat.example.ai' => 'Example AI']`.
+
 ## Countries
 
 Countries are looked up in a local copy of [DB-IP](https://db-ip.com)'s free IP-to-country database (about 8 MB, published monthly, CC BY 4.0). Lookups happen on your server; only the country code is stored.
@@ -127,7 +146,7 @@ Build the page with `<x-site-analytics::layout>` and the `stats`, `stat`, `panel
 
 ## Configuration
 
-The usual suspects in `config/site-analytics.php`: `enabled` (env `ANALYTICS_ENABLED`), `track_group`, `exclude`, `ignored_ips`, `ignore_robots`, `ignore_authenticated`, `clicks`, plus route, layout, extra navigation, retention and `geoip` settings. Each one is documented in the file.
+The usual suspects in `config/site-analytics.php`: `enabled` (env `ANALYTICS_ENABLED`), `track_group`, `exclude`, `ignored_ips`, `ignore_robots`, `agents`, `ignore_authenticated`, `clicks`, plus route, layout, extra navigation, retention and `geoip` settings. Each one is documented in the file.
 
 Expired events and clicks are pruned now and then while recording. To prune on a schedule instead, run `site-analytics:prune` daily and set `prune_lottery` to `[0, 1]`.
 

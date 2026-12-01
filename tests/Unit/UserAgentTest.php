@@ -39,6 +39,10 @@ class UserAgentTest extends TestCase
             'Bingbot' => ['Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36', 'robot', 'Chrome'],
             'GPTBot' => ['Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)', 'robot', 'Other'],
             'curl' => ['curl/8.7.1', 'robot', 'Other'],
+            'Claude Code' => ['claude-code/2.0.14', 'robot', 'Other'],
+            'Claude Code web fetch' => ['Claude-User (claude-code/2.0.14; +https://support.anthropic.com/)', 'robot', 'Other'],
+            'Cursor' => ['Cursor/1.7', 'robot', 'Other'],
+            'OpenCode' => ['opencode/0.15.3', 'robot', 'Other'],
             'empty' => ['', 'desktop', 'Other'],
         ];
     }

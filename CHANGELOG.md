@@ -2,6 +2,22 @@
 
 All notable changes to this package. It follows [Semantic Versioning](https://semver.org); until 1.0, minor versions may break things.
 
+## 0.4.1 - 2026-12-01
+
+### Added
+
+- AI assistants on the Overview: visitors who came from ChatGPT, Perplexity, Copilot, Gemini, Claude and other assistants, by referrer, Android app or `utm_source`. Page views recorded before count too. AI referrers get an "AI" badge in the Referrers list. Add more with `agents.ai_referrers`.
+- Bots on the Overview, when `ignore_robots` is `false`: bot page views and their share of all page views, by category (coding agents, AI assistants, browser agents, AI search, AI training, search engines, other bots) and by agent.
+- A list of AI agents in `resources/agents.php`, each with a name, operator and category. Add or override entries with `agents.user_agents`.
+
+### Changed
+
+- Robot page views store the agent's name in `browser`, e.g. `Claude Code` or `GPTBot`. Bots not in the list get their product and version, e.g. `python-httpx/0.27.0`, and nothing else from the user agent.
+
+### Fixed
+
+- Coding agents whose user agent CrawlerDetect does not know, such as `claude-code/…` and `Cursor/…`, count as robots. Before, their page views, events and clicks were recorded as human visits.
+
 ## 0.4.0 - 2026-11-23
 
 ### Added

@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Stifter\SiteAnalytics\Detection;
 
 use Illuminate\Http\Request;
-use Jaybizzle\CrawlerDetect\CrawlerDetect;
 
 /**
- * Classifies a user agent string as robot or device type, and names its browser.
+ * Classifies a user agent string as robot or device type, and names its browser or, for robots, the agent.
  */
 final class UserAgent
 {
@@ -20,9 +19,9 @@ final class UserAgent
 
     public const ROBOT = 'robot';
 
-    private static ?CrawlerDetect $crawlerDetect = null;
+    private ?Agent $agent = null;
 
-    private ?bool $isRobot = null;
+    private bool $identified = false;
 
     public function __construct(private readonly string $userAgent) {}
 
@@ -31,9 +30,25 @@ final class UserAgent
         return new self((string) $request->userAgent());
     }
 
+    /**
+     * Whether a bot or AI agent sent the request: a known crawler, or an agent from the catalogue such as Claude Code or Cursor.
+     */
     public function isRobot(): bool
     {
-        return $this->isRobot ??= self::crawlerDetect()->isCrawler($this->userAgent);
+        return $this->agent() !== null;
+    }
+
+    /**
+     * The bot or AI agent the user agent names, or null for browsers.
+     */
+    public function agent(): ?Agent
+    {
+        if (! $this->identified) {
+            $this->agent = AgentCatalog::identify($this->userAgent);
+            $this->identified = true;
+        }
+
+        return $this->agent;
     }
 
     /**
@@ -66,10 +81,5 @@ final class UserAgent
     private function matches(string $pattern): bool
     {
         return preg_match($pattern, $this->userAgent) === 1;
-    }
-
-    private static function crawlerDetect(): CrawlerDetect
-    {
-        return self::$crawlerDetect ??= new CrawlerDetect([], '');
     }
 }
