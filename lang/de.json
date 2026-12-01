@@ -145,5 +145,20 @@
     "Ungrouped": "Ohne Gruppe",
     "Use data-track=\"false\" to leave something out.": "Mit data-track=\"false\" lässt man etwas aus.",
     "Visitors Clicking": "Klickende Besucher",
-    "Which links and buttons visitors click, and on which pages.": "Welche Links und Buttons Besucher anklicken, und auf welchen Seiten."
+    "Which links and buttons visitors click, and on which pages.": "Welche Links und Buttons Besucher anklicken, und auf welchen Seiten.",
+    ":percent% of all page views": ":percent % aller Seitenaufrufe",
+    "AI assistants": "KI-Assistenten",
+    "AI search": "KI-Suche",
+    "AI training": "KI-Training",
+    "Bot Page Views": "Seitenaufrufe von Bots",
+    "Bots": "Bots",
+    "Bots are not recorded. Set ignore_robots to false in config/site-analytics.php to count their page views here, apart from your visitors.": "Bots werden nicht erfasst. Mit ignore_robots auf false in config/site-analytics.php werden ihre Seitenaufrufe hier gezählt, getrennt von den Besuchern.",
+    "Bots name themselves in the user agent, which is not verified. They are never counted as visitors.": "Bots nennen sich selbst im User-Agent, das wird nicht überprüft. Sie zählen nie als Besucher.",
+    "Browser agents": "Browser-Agenten",
+    "Coding agents": "Coding-Agenten",
+    "No bot page views in this period.": "Keine Seitenaufrufe von Bots in diesem Zeitraum.",
+    "Other bots": "Andere Bots",
+    "Search engines": "Suchmaschinen",
+    "Top Bots": "Häufigste Bots",
+    "Unidentified bots": "Nicht erkannte Bots"
 }

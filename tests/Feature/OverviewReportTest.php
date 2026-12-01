@@ -48,4 +48,42 @@ class OverviewReportTest extends TestCase
         $this->assertSame(['🇦🇹 Österreich', 'Unbekannt', '🇩🇪 Deutschland'], $countries->pluck('label')->all());
         $this->assertSame([3, 2, 1], $countries->pluck('page_views')->all());
     }
+
+    public function test_bot_page_views_are_counted_apart_from_visitors_by_category_and_agent(): void
+    {
+        PageView::factory()->count(3)->create(['visitor' => 'a', 'device' => 'desktop']);
+        PageView::factory()->count(2)->create(['visitor' => 'b', 'device' => 'robot', 'browser' => 'Claude Code']);
+        PageView::factory()->create(['visitor' => 'c', 'device' => 'robot', 'browser' => 'Cursor']);
+        PageView::factory()->create(['visitor' => 'd', 'device' => 'robot', 'browser' => 'Googlebot']);
+        PageView::factory()->create(['visitor' => 'e', 'device' => 'robot', 'browser' => 'python-httpx/0.27.0']);
+        PageView::factory()->create(['visitor' => 'f', 'device' => 'robot', 'browser' => 'python-httpx/0.28.1']);
+        PageView::factory()->create(['visitor' => 'g', 'device' => 'robot', 'browser' => 'Chrome']);
+        PageView::factory()->create(['visitor' => 'h', 'device' => 'robot', 'browser' => 'GPTBot', 'created_at' => now()->subDays(40)]);
+
+        $data = app(OverviewController::class)(Request::create('/'))->getData();
+
+        $this->assertSame(1, $data['summary']['total_visitors']);
+        $this->assertSame(3, $data['summary']['page_views']);
+        $this->assertSame(7, $data['summary']['bot_page_views']);
+        $this->assertSame(70, $data['summary']['bot_share']);
+        $this->assertSame(
+            ['coding_agent' => 3, 'search_engine' => 1, 'other_bot' => 3],
+            $data['bots']['categories']->pluck('page_views', 'category')->all(),
+        );
+        $this->assertSame(43, $data['bots']['categories']->firstWhere('category', 'coding_agent')['share']);
+        $this->assertSame(
+            ['Claude Code' => 2, 'python-httpx' => 2, 'Cursor' => 1, 'Googlebot' => 1, 'Unidentified bots' => 1],
+            $data['bots']['agents']->pluck('page_views', 'name')->all(),
+        );
+    }
+
+    public function test_without_bot_page_views_there_is_no_bot_stat(): void
+    {
+        PageView::factory()->create(['device' => 'desktop']);
+
+        $data = app(OverviewController::class)(Request::create('/'))->getData();
+
+        $this->assertArrayNotHasKey('bot_page_views', $data['summary']);
+        $this->assertSame(0, $data['bots']['page_views']);
+    }
 }

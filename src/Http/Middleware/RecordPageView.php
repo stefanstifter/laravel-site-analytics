@@ -87,7 +87,7 @@ final class RecordPageView
             'visitor' => $this->visitorIdentifier->identify($request),
             'source' => $this->source($request),
             'country_code' => $this->countries->country($request->ip()),
-            'browser' => $agent->browser(),
+            'browser' => mb_substr($agent->agent()->name ?? $agent->browser(), 0, self::MAX_LENGTH),
             'device' => $agent->device(),
             'host' => $request->getHost(),
             ...$this->utmParameters($request),

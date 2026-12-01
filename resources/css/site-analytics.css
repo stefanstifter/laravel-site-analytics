@@ -200,6 +200,11 @@
     text-transform: uppercase;
 }
 
+.sa-subtitle {
+    margin: 1.25rem 0 0.75rem;
+    font-weight: 400;
+}
+
 .sa-note {
     margin-top: 1rem;
     color: var(--sa-faint);

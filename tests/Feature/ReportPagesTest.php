@@ -41,6 +41,25 @@ class ReportPagesTest extends TestCase
         $this->get('/dashboard/analytics')->assertForbidden();
     }
 
+    public function test_the_overview_shows_bots_by_category_or_how_to_count_them(): void
+    {
+        $this->get('/dashboard/analytics')
+            ->assertOk()
+            ->assertSee('data-panel="bots"', false)
+            ->assertSee('Set ignore_robots to false')
+            ->assertDontSee('data-summary-bot-page-views', false);
+
+        PageView::factory()->create(['device' => 'robot', 'browser' => 'Claude Code']);
+        PageView::factory()->create(['device' => 'desktop']);
+
+        $this->get('/dashboard/analytics')
+            ->assertOk()
+            ->assertSee('data-summary-bot-page-views="1"', false)
+            ->assertSee('data-summary-bot-share="50"', false)
+            ->assertSee('data-bot-category="coding_agent" data-page-views="1"', false)
+            ->assertSee('Claude Code · Coding agents');
+    }
+
     public function test_the_overview_renders_as_a_standalone_page_with_its_own_styles(): void
     {
         PageView::factory()->create(['visitor' => 'a', 'uri' => '/pricing', 'source' => 'example.org', 'country_code' => 'AT']);

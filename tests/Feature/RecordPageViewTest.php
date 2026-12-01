@@ -214,6 +214,28 @@ class RecordPageViewTest extends TestCase
         $this->assertSame('robot', PageView::query()->sole()->device);
     }
 
+    public function test_it_skips_coding_agents_as_robots(): void
+    {
+        foreach (['claude-code/2.0.14', 'Cursor/1.7', 'opencode/0.15.3', 'Claude-User (claude-code/2.0.14; +https://support.anthropic.com/)'] as $userAgent) {
+            $this->withHeader('User-Agent', $userAgent)->get('/about')->assertOk();
+        }
+
+        $this->assertSame(0, PageView::query()->count());
+    }
+
+    public function test_robot_page_views_are_recorded_with_the_agents_name_when_configured(): void
+    {
+        config()->set('site-analytics.ignore_robots', false);
+
+        $this->withHeader('User-Agent', 'claude-code/2.0.14')->get('/about')->assertOk();
+        $this->withHeader('User-Agent', 'python-httpx/0.27.0 (+https://example.com/contact)')->get('/about')->assertOk();
+
+        $this->assertSame(
+            [['robot', 'Claude Code'], ['robot', 'python-httpx/0.27.0']],
+            PageView::query()->orderBy('id')->get()->map(fn (PageView $pageView): array => [$pageView->device, $pageView->browser])->all(),
+        );
+    }
+
     public function test_it_skips_logged_in_users(): void
     {
         $this->actingAs(new User)->get('/about')->assertOk();

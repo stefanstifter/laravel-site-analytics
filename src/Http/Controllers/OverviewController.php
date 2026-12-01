@@ -12,6 +12,7 @@ use Stifter\SiteAnalytics\Models\AnalyticsEvent;
 use Stifter\SiteAnalytics\Models\Click;
 use Stifter\SiteAnalytics\Models\PageView;
 use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
+use Stifter\SiteAnalytics\Reports\Bots;
 use Stifter\SiteAnalytics\Reports\DailyChart;
 
 class OverviewController
@@ -47,6 +48,7 @@ class OverviewController
         $totalPageViews = $days->sum('page_views');
         $peakDay = $days->sortByDesc('visitors')->first();
         $devices = $this->devices($period);
+        $bots = Bots::forPeriod($period);
 
         return view('site-analytics::overview', [
             'period' => $period->days,
@@ -62,6 +64,7 @@ class OverviewController
             'countries' => $this->ranked($period->humanPageViews()->select('country_code as label')->groupBy('country_code'))
                 ->map(fn (array $row): array => [...$row, 'key' => $row['label'] ?: 'unknown', 'label' => Country::label($row['label'] ?: null)]),
             'countryDatabase' => $this->countryDatabase->state(),
+            'bots' => $bots,
             'summary' => [
                 'total_visitors' => $days->sum('visitors'),
                 'average_daily_visitors' => round($days->avg('visitors') ?? 0, 1),
@@ -70,6 +73,7 @@ class OverviewController
                 'page_views' => $totalPageViews,
                 ...$this->eventTotals($period),
                 ...$this->clickTotal($period),
+                ...$this->botTotal($bots['page_views'], $totalPageViews),
             ],
         ]);
     }
@@ -170,6 +174,23 @@ class OverviewController
         }
 
         return ['clicks' => Click::query()->whereBetween('created_at', [$period->startDate, $period->endDate])->count()];
+    }
+
+    /**
+     * Page views by bots and their share of all page views, once any are recorded in the period.
+     *
+     * @return array{bot_page_views?: int, bot_share?: int}
+     */
+    private function botTotal(int $botPageViews, int $humanPageViews): array
+    {
+        if ($botPageViews === 0) {
+            return [];
+        }
+
+        return [
+            'bot_page_views' => $botPageViews,
+            'bot_share' => (int) round($botPageViews / ($botPageViews + $humanPageViews) * 100),
+        ];
     }
 
     /**
