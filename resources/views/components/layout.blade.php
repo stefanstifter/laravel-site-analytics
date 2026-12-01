@@ -10,6 +10,7 @@
         ['label' => 'Overview', 'route' => $routePrefix.'overview'],
         ['label' => 'Searches', 'route' => $routePrefix.'searches'],
         ['label' => 'Clicks', 'route' => $routePrefix.'clicks'],
+        ['label' => 'Agents', 'route' => $routePrefix.'agents'],
         ...config('site-analytics.extra_navigation', []),
     ])->filter(fn (array $item): bool => Route::has($item['route']));
 @endphp

@@ -9,12 +9,14 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Stifter\SiteAnalytics\AgentRecorder;
 use Stifter\SiteAnalytics\ClickRecorder;
 use Stifter\SiteAnalytics\EventRecorder;
 use Stifter\SiteAnalytics\GeoIp\Country;
 use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
 use Stifter\SiteAnalytics\GeoIp\CountryDatabaseUpdateFailed;
 use Stifter\SiteAnalytics\GeoIp\CountryDatabaseUpdater;
+use Stifter\SiteAnalytics\Models\AgentRequest;
 use Stifter\SiteAnalytics\Models\AnalyticsEvent;
 use Stifter\SiteAnalytics\Models\Click;
 use Stifter\SiteAnalytics\Models\PageView;
@@ -30,11 +32,13 @@ final class SystemController
     public function __construct(
         private readonly CountryDatabase $countries,
         private readonly CountryDatabaseUpdater $countryUpdater,
+        private readonly AgentRecorder $agents,
     ) {}
 
     public function show(Request $request): View
     {
         $countryStatus = $this->countryUpdater->status();
+        $agentTable = ! $this->agents->tableIsMissing();
 
         return view('site-analytics::system', [
             'canManage' => Gate::allows(SiteAnalyticsServiceProvider::MANAGE_GATE),
@@ -49,6 +53,14 @@ final class SystemController
                 'outbound_clicks' => (bool) config('site-analytics.clicks.outbound', true),
                 'last_click' => Click::query()->latest('id')->value('created_at'),
                 'last_page_view' => PageView::query()->latest('id')->value('created_at'),
+                'agents' => (bool) config('site-analytics.enabled') && (bool) config('site-analytics.agents.enabled', true),
+                'agents_track' => config('site-analytics.agents.track', 'global') ?: null,
+                'agent_paths' => array_keys(AgentRecorder::paths()),
+                'agent_markdown' => (bool) config('site-analytics.agents.markdown', true),
+                'agent_html_page_views' => config('site-analytics.agents.html_page_views', true),
+                'agent_static_files' => AgentRecorder::staticFiles(),
+                'agent_table' => $agentTable,
+                'last_agent_request' => $agentTable ? AgentRequest::query()->latest('id')->value('created_at') : null,
             ],
             'geoip' => [
                 'state' => $this->countries->state(),
@@ -68,6 +80,8 @@ final class SystemController
                 'events' => AnalyticsEvent::query()->toBase()->selectRaw('name, COUNT(*) as total')->groupBy('name')->orderBy('name')->pluck('total', 'name'),
                 'clicks' => Click::query()->count(),
                 'click_retention_days' => config('site-analytics.clicks.retention_days'),
+                'agent_requests' => $agentTable ? AgentRequest::query()->count() : null,
+                'agent_retention_days' => config('site-analytics.agents.retention_days'),
                 'retention_days' => config('site-analytics.retention_days', []),
                 'prune_lottery' => config('site-analytics.prune_lottery', [1, 100]),
             ],
@@ -78,10 +92,12 @@ final class SystemController
     {
         $deletedEvents = $events->pruneExpiredEvents();
         $deletedClicks = $clicks->pruneExpired();
+        $deletedAgentRequests = $this->agents->pruneExpired();
 
-        return $this->back('success', __('Deleted :events and :clicks.', [
+        return $this->back('success', __('Deleted :events, :clicks and :agents.', [
             'events' => trans_choice(':count expired event|:count expired events', $deletedEvents, ['count' => $deletedEvents]),
             'clicks' => trans_choice(':count expired click|:count expired clicks', $deletedClicks, ['count' => $deletedClicks]),
+            'agents' => trans_choice(':count expired agent request|:count expired agent requests', $deletedAgentRequests, ['count' => $deletedAgentRequests]),
         ]));
     }
 

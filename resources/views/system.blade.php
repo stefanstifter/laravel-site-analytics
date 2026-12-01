@@ -53,6 +53,31 @@
                     {{ __('Off') }}
                 @endif
             </dd>
+
+            <dt>{{ __('Agents') }}</dt>
+            <dd data-agent-tracking="{{ $tracking['agents'] ? 'on' : 'off' }}">
+                @if($tracking['agents'])
+                    {{ match ($tracking['agents_track']) {
+                        'global' => __('Every request, including paths no route answers'),
+                        null => __('Routes with the site-analytics.agents middleware'),
+                        default => __('Every route of the :group middleware group', ['group' => $tracking['agents_track']]),
+                    } }}
+                    <span class="sa-muted">· {{ __('Last request :time', ['time' => $tracking['last_agent_request'] ? $ago($tracking['last_agent_request']) : __('never')]) }}</span>
+                    <div class="sa-muted sa-code" data-agent-paths>{{ implode(', ', $tracking['agent_paths']) }}</div>
+                    <div class="sa-muted">
+                        {{ $tracking['agent_markdown'] ? __('Markdown responses and requests for Markdown') : __('Markdown is not tracked') }}
+                        · {{ $tracking['agent_html_page_views'] ? __('HTML pages fetched by AI agents') : __('HTML pages are not tracked') }}
+                    </div>
+                    @unless($tracking['agent_table'])
+                        <div class="sa-error" data-agent-table-missing>{{ __('The agent requests table does not exist yet. Run php artisan migrate.') }}</div>
+                    @endunless
+                    @foreach($tracking['agent_static_files'] as $file)
+                        <div class="sa-error" data-static-file="{{ $file }}">{{ __('public/:file is served by the web server without Laravel, so requests for it are not counted.', ['file' => $file]) }}</div>
+                    @endforeach
+                @else
+                    {{ __('Off') }}
+                @endif
+            </dd>
         </dl>
         <p class="sa-note">{{ __('Change these in config/site-analytics.php.') }}</p>
     </x-site-analytics::panel>
@@ -143,8 +168,14 @@
                 <span class="sa-muted">· {{ $data['click_retention_days'] === null ? __('kept until deleted') : __('kept :days days', ['days' => $data['click_retention_days']]) }}</span>
             </dd>
 
+            <dt>{{ __('Agent requests') }}</dt>
+            <dd data-agent-request-count="{{ $data['agent_requests'] ?? '' }}">
+                {{ $data['agent_requests'] === null ? __('Not installed') : number_format($data['agent_requests']) }}
+                <span class="sa-muted">· {{ $data['agent_retention_days'] === null ? __('kept until deleted') : __('kept :days days', ['days' => $data['agent_retention_days']]) }}</span>
+            </dd>
+
             <dt>{{ __('Pruning') }}</dt>
-            <dd>{{ (int) $data['prune_lottery'][0] > 0 ? __('Now and then while recording events and clicks') : __('Only by the scheduled command') }}</dd>
+            <dd>{{ (int) $data['prune_lottery'][0] > 0 ? __('Now and then while recording events, clicks and agent requests') : __('Only by the scheduled command') }}</dd>
         </dl>
 
         <div class="sa-actions">

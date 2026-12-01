@@ -2,6 +2,7 @@
 
 namespace Stifter\SiteAnalytics\Tests\Unit;
 
+use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Stifter\SiteAnalytics\Detection\UserAgent;
@@ -55,5 +56,16 @@ class UserAgentTest extends TestCase
         $this->assertSame($device, $agent->device());
         $this->assertSame($browser, $agent->browser());
         $this->assertSame($device === 'robot', $agent->isRobot());
+    }
+
+    public function test_a_request_is_classified_once(): void
+    {
+        $request = Request::create('/', server: ['HTTP_USER_AGENT' => 'claude-code/2.0.14']);
+
+        $this->assertSame(UserAgent::fromRequest($request), UserAgent::fromRequest($request));
+        $this->assertNotSame(UserAgent::fromRequest($request), UserAgent::fromRequest(Request::create('/', server: ['HTTP_USER_AGENT' => 'claude-code/2.0.14'])));
+
+        $request->headers->set('User-Agent', 'curl/8.7.1');
+        $this->assertSame('curl/8.7.1', UserAgent::fromRequest($request)->agent()->name);
     }
 }

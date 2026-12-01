@@ -33,6 +33,10 @@ class MigrationsTest extends TestCase
         $this->assertTrue(Schema::hasIndex('page_views', 'page_views_created_at_visitor_index'));
         $this->assertTrue(Schema::hasTable('analytics_events'));
         $this->assertTrue(Schema::hasTable('analytics_clicks'));
+        $this->assertTrue(Schema::hasTable('analytics_agent_requests'));
+        $this->assertTrue(Schema::hasIndex('analytics_agent_requests', ['kind', 'created_at']));
+        $this->assertTrue(Schema::hasIndex('analytics_agent_requests', ['category', 'created_at']));
+        $this->assertTrue(Schema::hasIndex('analytics_agent_requests', ['agent', 'created_at']));
     }
 
     public function test_fresh_database_can_be_rolled_back(): void
@@ -43,6 +47,7 @@ class MigrationsTest extends TestCase
         $this->assertFalse(Schema::hasTable('page_views'));
         $this->assertFalse(Schema::hasTable('analytics_events'));
         $this->assertFalse(Schema::hasTable('analytics_clicks'));
+        $this->assertFalse(Schema::hasTable('analytics_agent_requests'));
     }
 
     public function test_install_upgrading_from_andreaselia_keeps_its_page_views_and_gains_the_visitor_column(): void
@@ -57,7 +62,7 @@ class MigrationsTest extends TestCase
         $this->assertSame(['/', '/about'], DB::table('page_views')->orderBy('id')->pluck('uri')->all());
     }
 
-    public function test_install_upgrading_from_0_3_only_adds_the_country_code_and_the_clicks_table(): void
+    public function test_install_upgrading_from_0_3_adds_the_country_code_and_the_new_tables(): void
     {
         $this->createAndreaseliaPageViewsTable(withVisitor: true);
         $this->recordMigrations([
@@ -72,9 +77,27 @@ class MigrationsTest extends TestCase
         $this->assertSame([
             '2026_11_23_200000_add_country_code_to_page_views_table',
             '2026_11_24_100000_create_analytics_clicks_table',
+            '2026_12_01_100000_create_analytics_agent_requests_table',
         ], DB::table('migrations')->where('batch', 2)->pluck('migration')->all());
         $this->assertEqualsCanonicalizing(self::PAGE_VIEW_COLUMNS, Schema::getColumnListing('page_views'));
         $this->assertSame(['Germany', null], DB::table('page_views')->orderBy('id')->pluck('country')->all());
+    }
+
+    public function test_install_upgrading_from_0_4_only_adds_the_agent_requests_table(): void
+    {
+        $this->artisan('migrate')->assertSuccessful();
+        DB::table('migrations')->where('migration', '2026_12_01_100000_create_analytics_agent_requests_table')->delete();
+        Schema::drop('analytics_agent_requests');
+        DB::table('page_views')->insert(['uri' => '/', 'created_at' => now()]);
+
+        $this->artisan('migrate')->assertSuccessful();
+
+        $this->assertSame(
+            ['2026_12_01_100000_create_analytics_agent_requests_table'],
+            DB::table('migrations')->where('batch', 2)->pluck('migration')->all(),
+        );
+        $this->assertTrue(Schema::hasTable('analytics_agent_requests'));
+        $this->assertSame(1, DB::table('page_views')->count());
     }
 
     public function test_existing_table_without_recorded_migrations_is_left_in_place(): void
