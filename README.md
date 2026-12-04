@@ -191,6 +191,15 @@ Every number is counted from the tables when you open a report. A report that ta
 ],
 ```
 
+To have nobody wait for a slow report at all, build them ahead of time on a schedule. The command builds all four reports for the three periods, skips what is switched off or not migrated, never runs twice at once, and caches only what is slow, so it costs little on a small site:
+
+```php
+Schedule::command('site-analytics:warm-reports')->everyFiveMinutes();
+// or less often, with the cache time to match: ->hourly() and ANALYTICS_REPORT_CACHE_SECONDS=3600
+```
+
+Reports are built in the app's language; pass `--locale=de --locale=en` if your users read them in several.
+
 ## Configuration
 
 The usual suspects in `config/site-analytics.php`: `enabled` (env `ANALYTICS_ENABLED`), `track_group`, `exclude`, `ignored_ips`, `ignore_robots`, `agents`, `ignore_authenticated`, `clicks`, plus route, layout, extra navigation, retention and `geoip` settings. Each one is documented in the file.

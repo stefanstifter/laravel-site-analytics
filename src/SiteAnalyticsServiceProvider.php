@@ -17,6 +17,7 @@ use Illuminate\Support\ServiceProvider;
 use Stifter\SiteAnalytics\Console\GeoIpUpdateCommand;
 use Stifter\SiteAnalytics\Console\InstallCommand;
 use Stifter\SiteAnalytics\Console\PruneCommand;
+use Stifter\SiteAnalytics\Console\WarmReportsCommand;
 use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
 use Stifter\SiteAnalytics\Http\Controllers\RecordClickController;
 use Stifter\SiteAnalytics\Http\Middleware\RecordAgentRequest;
@@ -77,7 +78,7 @@ class SiteAnalyticsServiceProvider extends ServiceProvider
         $this->registerRoutes();
 
         if ($this->app->runningInConsole()) {
-            $this->commands([InstallCommand::class, PruneCommand::class, GeoIpUpdateCommand::class]);
+            $this->commands([InstallCommand::class, PruneCommand::class, GeoIpUpdateCommand::class, WarmReportsCommand::class]);
 
             $this->publishes([
                 __DIR__.'/../config/site-analytics.php' => config_path('site-analytics.php'),

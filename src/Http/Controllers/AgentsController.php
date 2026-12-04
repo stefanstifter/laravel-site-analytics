@@ -63,6 +63,14 @@ final class AgentsController
     }
 
     /**
+     * Build the numbers of a period without an agent or category selected ahead of time, as site-analytics:warm-reports does.
+     */
+    public function warm(AnalyticsPeriod $period): bool
+    {
+        return $this->cache->warm('agents', $period, [null, null], fn (): array => $this->report($period, null, null));
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function report(AnalyticsPeriod $period, ?string $agent, ?string $category): array

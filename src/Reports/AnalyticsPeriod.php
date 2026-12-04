@@ -51,7 +51,15 @@ final class AnalyticsPeriod
     public static function fromRequest(Request $request): self
     {
         $days = (int) $request->input('period', self::DEFAULT_DAYS);
-        $days = array_key_exists($days, self::OPTIONS) ? $days : self::DEFAULT_DAYS;
+
+        return self::ofDays(array_key_exists($days, self::OPTIONS) ? $days : self::DEFAULT_DAYS);
+    }
+
+    /**
+     * The period of the given number of days that ends today.
+     */
+    public static function ofDays(int $days): self
+    {
         $today = CarbonImmutable::today();
 
         return new self($days, $today->subDays($days - 1)->startOfDay(), $today->endOfDay());

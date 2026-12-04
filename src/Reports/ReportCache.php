@@ -37,6 +37,11 @@ final class ReportCache
 
     private const WAIT_SECONDS = 15;
 
+    /**
+     * How much longer than "cache_seconds" a report built ahead of time is kept, so it is still there while the next scheduled run builds its successor.
+     */
+    private const WARM_GRACE_SECONDS = 120;
+
     public function __construct(private readonly Repository $cache) {}
 
     /**
@@ -53,7 +58,7 @@ final class ReportCache
             return $build();
         }
 
-        $key = self::KEY.sha1(serialize([$report, $period->days, $period->startDate->toDateString(), $filters, app()->getLocale()]));
+        $key = $this->key($report, $period, $filters);
         $fresh = $request->query->has(self::FRESH);
 
         // Told apart from a failure of the cache, which must not run the build a second time or hide its error.
@@ -77,11 +82,10 @@ final class ReportCache
 
                 $startedAt = hrtime(true);
                 $data = $guarded();
-                $slow = (hrtime(true) - $startedAt) / 1_000_000 >= (float) config('site-analytics.reports.cache_slower_than', 250);
 
                 try {
-                    if ($slow) {
-                        $this->cache->put($key, ['at' => CarbonImmutable::now()->getTimestamp(), 'data' => serialize($data)], $seconds);
+                    if ($this->isSlow($startedAt)) {
+                        $this->put($key, $data, $seconds);
                     } elseif ($fresh) {
                         $this->cache->forget($key);
                     }
@@ -99,6 +103,68 @@ final class ReportCache
 
             return $build();
         }
+    }
+
+    /**
+     * Build a report ahead of time, for the site-analytics:warm-reports command, and keep it like remember() does:
+     * only when it was slow to build. A report somebody else is building right now is left to them.
+     *
+     * @param  array<string, mixed>  $filters
+     * @param  Closure(): array<string, mixed>  $build
+     * @return bool Whether the report is in the cache now.
+     */
+    public function warm(string $report, AnalyticsPeriod $period, array $filters, Closure $build): bool
+    {
+        $seconds = (int) config('site-analytics.reports.cache_seconds');
+
+        if ($seconds <= 0) {
+            return false;
+        }
+
+        $key = $this->key($report, $period, $filters);
+        $warm = function () use ($key, $seconds, $build): bool {
+            $startedAt = hrtime(true);
+            $data = $build();
+
+            if (! $this->isSlow($startedAt)) {
+                return false;
+            }
+
+            $this->put($key, $data, $seconds + self::WARM_GRACE_SECONDS);
+
+            return true;
+        };
+
+        if (! $this->cache->getStore() instanceof LockProvider) {
+            return $warm();
+        }
+
+        try {
+            return $this->cache->getStore()->lock($key.':building', self::LOCK_SECONDS)->block(self::WAIT_SECONDS, $warm);
+        } catch (LockTimeoutException) {
+            return false;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function key(string $report, AnalyticsPeriod $period, array $filters): string
+    {
+        return self::KEY.sha1(serialize([$report, $period->days, $period->startDate->toDateString(), $filters, app()->getLocale()]));
+    }
+
+    private function isSlow(int|float $startedAt): bool
+    {
+        return (hrtime(true) - $startedAt) / 1_000_000 >= (float) config('site-analytics.reports.cache_slower_than', 250);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function put(string $key, array $data, int $seconds): void
+    {
+        $this->cache->put($key, ['at' => CarbonImmutable::now()->getTimestamp(), 'data' => serialize($data)], $seconds);
     }
 
     /**
