@@ -20,6 +20,7 @@ if (config('site-analytics.agents.enabled', true)) {
     Route::get('agents', AgentsController::class)->name('agents');
 }
 
+// The Users tab of 0.2 is gone; links to it still land on the Overview.
 Route::get('users', RedirectController::class)
     ->defaults('destination', '/'.trim(config('site-analytics.routes.prefix'), '/'))
     ->defaults('status', 302)

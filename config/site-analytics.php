@@ -24,7 +24,7 @@ return [
     'ignored_ips' => [],
 
     /**
-     * Do not record page views from crawlers and other bots. Events are never recorded for bots.
+     * Do not record page views from crawlers and other bots, including requests without a user agent. Events and clicks are never recorded for bots.
      */
     'ignore_robots' => true,
 
@@ -96,7 +96,7 @@ return [
     'dark_mode' => 'media',
 
     /**
-     * The app's own report tabs, shown after the package's Overview and Searches tabs. Tabs whose route does not exist are skipped.
+     * The app's own report tabs, shown after the package's Overview, Searches, Clicks and Agents tabs. Tabs whose route does not exist are skipped.
      * E.g. ['label' => 'Races', 'route' => 'admin.analytics.races'].
      */
     'extra_navigation' => [],
