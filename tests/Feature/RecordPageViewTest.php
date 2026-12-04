@@ -225,9 +225,25 @@ class RecordPageViewTest extends TestCase
         $this->assertSame(0, PageView::query()->count());
     }
 
-    public function test_it_skips_browser_prefetches(): void
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function prefetchHeaders(): array
     {
-        $this->withHeader('Sec-Purpose', 'prefetch;prerender')->get('/about')->assertOk();
+        return [
+            'Chrome prefetch' => ['Sec-Purpose', 'prefetch'],
+            'Chrome prerender' => ['Sec-Purpose', 'prefetch;prerender'],
+            'Turbo' => ['X-Sec-Purpose', 'prefetch'],
+            'older Chrome' => ['Purpose', 'prefetch'],
+            'Safari' => ['X-Purpose', 'preview'],
+            'older Firefox' => ['X-Moz', 'prefetch'],
+        ];
+    }
+
+    #[DataProvider('prefetchHeaders')]
+    public function test_it_skips_pages_loaded_ahead_of_time(string $header, string $value): void
+    {
+        $this->withHeader($header, $value)->get('/about')->assertOk();
 
         $this->assertSame(0, PageView::query()->count());
     }

@@ -14,6 +14,7 @@ use Illuminate\Support\Str;
 use Stifter\SiteAnalytics\Detection\Agent;
 use Stifter\SiteAnalytics\Detection\UserAgent;
 use Stifter\SiteAnalytics\Models\AgentRequest;
+use Stifter\SiteAnalytics\Support\Page;
 use Stifter\SiteAnalytics\Support\PruneLottery;
 use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
 use Symfony\Component\HttpFoundation\Response;
@@ -354,7 +355,7 @@ final class AgentRecorder
         return $categories !== []
             && $format === 'html'
             && $response->isSuccessful()
-            && ! str_contains(strtolower($request->headers->get('Sec-Purpose', $request->headers->get('Purpose', ''))), 'prefetch')
+            && ! Page::isPrefetch($request)
             && in_array($userAgent->agent()?->category, $categories, true);
     }
 

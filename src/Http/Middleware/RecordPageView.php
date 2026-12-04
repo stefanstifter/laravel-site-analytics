@@ -13,6 +13,7 @@ use Stifter\SiteAnalytics\GeoIp\CountryDatabaseUpdater;
 use Stifter\SiteAnalytics\Models\PageView;
 use Stifter\SiteAnalytics\Session\SessionHash;
 use Stifter\SiteAnalytics\Support\Host;
+use Stifter\SiteAnalytics\Support\Page;
 use Stifter\SiteAnalytics\Support\PruneLottery;
 use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
 use Symfony\Component\HttpFoundation\Response;
@@ -87,7 +88,7 @@ final class RecordPageView
 
         return $response->isSuccessful()
             && ($contentType === '' || str_contains(strtolower($contentType), 'text/html'))
-            && ! str_contains(strtolower($request->headers->get('Sec-Purpose', $request->headers->get('Purpose', ''))), 'prefetch');
+            && ! Page::isPrefetch($request);
     }
 
     private function shouldRecord(Request $request, UserAgent $agent): bool
