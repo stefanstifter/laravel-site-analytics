@@ -20,6 +20,17 @@ final class CountryDatabaseUpdater
 
     private const RETRY_HOURS = 24;
 
+    private const CONNECT_TIMEOUT_SECONDS = 10;
+
+    private const TIMEOUT_SECONDS = 120;
+
+    private const CHUNK_BYTES = 1024 * 1024;
+
+    /**
+     * The database is about 8 MB. Anything that unpacks to more than this is not it.
+     */
+    private const MAX_BYTES = 256 * 1024 * 1024;
+
     public function __construct(
         private readonly CountryDatabase $database,
         private readonly Http $http,
@@ -32,6 +43,47 @@ final class CountryDatabaseUpdater
      */
     public function update(): void
     {
+        $lock = $this->lock();
+
+        if ($lock === null) {
+            throw new CountryDatabaseUpdateFailed('Another update is already running.');
+        }
+
+        $this->updateLocked($lock);
+    }
+
+    /**
+     * Update when auto_update is on and the database is outdated. Failed attempts are retried a day later at the earliest.
+     * Runs after a response was sent: never throws, and leaves it to an update that is already running.
+     */
+    public function updateIfDue(): void
+    {
+        try {
+            if (! config('site-analytics.geoip.auto_update')
+                || ! $this->database->isOutdated()
+                || $this->status()['last_attempt_at']?->gt(CarbonImmutable::now()->subHours(self::RETRY_HOURS))) {
+                return;
+            }
+
+            $lock = $this->lock();
+
+            if ($lock !== null) {
+                $this->updateLocked($lock);
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+    }
+
+    /**
+     * The update lock, or null while another process holds it.
+     *
+     * @return resource|null
+     *
+     * @throws CountryDatabaseUpdateFailed
+     */
+    private function lock()
+    {
         File::ensureDirectoryExists(dirname($this->database->path()));
         $lock = fopen($this->database->path().'.lock', 'c');
 
@@ -42,9 +94,19 @@ final class CountryDatabaseUpdater
         if (! flock($lock, LOCK_EX | LOCK_NB)) {
             fclose($lock);
 
-            throw new CountryDatabaseUpdateFailed('Another update is already running.');
+            return null;
         }
 
+        return $lock;
+    }
+
+    /**
+     * @param  resource  $lock
+     *
+     * @throws CountryDatabaseUpdateFailed
+     */
+    private function updateLocked($lock): void
+    {
         try {
             $url = $this->install();
             $this->writeStatus(['updated_at' => CarbonImmutable::now()->toIso8601String(), 'source' => $url, 'last_error' => null]);
@@ -57,24 +119,6 @@ final class CountryDatabaseUpdater
         } finally {
             flock($lock, LOCK_UN);
             fclose($lock);
-        }
-    }
-
-    /**
-     * Update when auto_update is on and the database is outdated. Failed attempts are retried a day later at the earliest.
-     */
-    public function updateIfDue(): void
-    {
-        if (! config('site-analytics.geoip.auto_update')
-            || ! $this->database->isOutdated()
-            || $this->status()['last_attempt_at']?->gt(CarbonImmutable::now()->subHours(self::RETRY_HOURS))) {
-            return;
-        }
-
-        try {
-            $this->update();
-        } catch (CountryDatabaseUpdateFailed $exception) {
-            report($exception);
         }
     }
 
@@ -101,38 +145,43 @@ final class CountryDatabaseUpdater
     {
         $this->writeStatus(['last_attempt_at' => CarbonImmutable::now()->toIso8601String()]);
 
-        [$url, $compressed] = $this->download();
-        $contents = @gzdecode($compressed);
-
-        if ($contents === false) {
-            throw new CountryDatabaseUpdateFailed("The download from {$url} is not a gzip file.");
-        }
-
+        $archive = $this->database->path().'.gz';
         $download = $this->database->path().'.download';
-        File::put($download, $contents);
 
         try {
-            $this->validate($download);
-        } catch (Throwable $exception) {
-            File::delete($download);
+            $url = $this->download($archive);
+            $this->decompress($archive, $download, $url);
 
-            throw new CountryDatabaseUpdateFailed("The download from {$url} is not a country database: {$exception->getMessage()}", previous: $exception);
+            try {
+                $this->validate($download);
+            } catch (Throwable $exception) {
+                throw new CountryDatabaseUpdateFailed("The download from {$url} is not a country database: {$exception->getMessage()}", previous: $exception);
+            }
+
+            File::move($download, $this->database->path());
+        } finally {
+            File::delete([$archive, $download]);
         }
 
-        File::move($download, $this->database->path());
         $this->database->forget();
 
         return $url;
     }
 
     /**
-     * @return array{0: string, 1: string} The URL and the gzipped database.
+     * Download the gzipped database straight to a file, so it is never held in memory.
+     *
+     * @return string The URL it came from.
      */
-    private function download(): array
+    private function download(string $archive): string
     {
         foreach ([CarbonImmutable::now(), CarbonImmutable::now()->subMonthNoOverflow()] as $month) {
             $url = sprintf(self::DOWNLOAD_URL, $month->format('Y-m'));
-            $response = $this->http->timeout(120)->get($url);
+            $response = $this->http
+                ->connectTimeout(self::CONNECT_TIMEOUT_SECONDS)
+                ->timeout(self::TIMEOUT_SECONDS)
+                ->sink($archive)
+                ->get($url);
 
             if ($response->notFound()) {
                 continue;
@@ -142,10 +191,46 @@ final class CountryDatabaseUpdater
                 throw new CountryDatabaseUpdateFailed("Downloading {$url} failed with HTTP {$response->status()}.");
             }
 
-            return [$url, $response->body()];
+            return $url;
         }
 
         throw new CountryDatabaseUpdateFailed('DB-IP has no database for this or last month.');
+    }
+
+    /**
+     * Unpack the archive in small pieces, and give up on one that unpacks to far more than a country database.
+     */
+    private function decompress(string $archive, string $target, string $url): void
+    {
+        $source = is_file($archive) && file_get_contents($archive, false, null, 0, 2) === "\x1f\x8b" ? gzopen($archive, 'rb') : false;
+        $destination = $source === false ? false : fopen($target, 'wb');
+
+        if ($source === false || $destination === false) {
+            throw new CountryDatabaseUpdateFailed("The download from {$url} is not a gzip file.");
+        }
+
+        try {
+            $size = 0;
+
+            while (! gzeof($source)) {
+                $chunk = gzread($source, self::CHUNK_BYTES);
+
+                if ($chunk === false) {
+                    throw new CountryDatabaseUpdateFailed("The download from {$url} is not a gzip file.");
+                }
+
+                $size += strlen($chunk);
+
+                if ($size > self::MAX_BYTES) {
+                    throw new CountryDatabaseUpdateFailed("The download from {$url} is larger than a country database.");
+                }
+
+                fwrite($destination, $chunk);
+            }
+        } finally {
+            gzclose($source);
+            fclose($destination);
+        }
     }
 
     private function validate(string $path): void

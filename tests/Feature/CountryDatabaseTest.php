@@ -4,7 +4,9 @@ namespace Stifter\SiteAnalytics\Tests\Feature;
 
 use Carbon\CarbonImmutable;
 use GuzzleHttp\Promise\PromiseInterface;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -195,6 +197,66 @@ class CountryDatabaseTest extends TestCase
         $this->travel(2)->hours();
         $updater->updateIfDue();
         Http::assertSentCount(2);
+    }
+
+    public function test_the_download_is_streamed_to_a_file_with_a_connect_timeout(): void
+    {
+        $options = [];
+        Http::fake(function (Request $request, array $requestOptions) use (&$options) {
+            $options = $requestOptions;
+
+            return Http::response($this->gzippedFixtureDatabase());
+        });
+
+        app(CountryDatabaseUpdater::class)->update();
+
+        $this->assertSame(10, $options['connect_timeout']);
+        $this->assertSame(120, $options['timeout']);
+        $this->assertSame($this->geoIpDirectory.'/countries.mmdb.gz', $options['sink']);
+        $this->assertSame('GB', app(CountryDatabase::class)->country('81.2.69.160'));
+        $this->assertSame(['countries.json', 'countries.mmdb', 'countries.mmdb.lock'], $this->filesInGeoIpDirectory());
+    }
+
+    public function test_auto_update_leaves_a_running_update_alone_without_reporting_an_error(): void
+    {
+        config(['site-analytics.geoip.auto_update' => true]);
+        Http::fake();
+        $reported = $this->reportedExceptions();
+        File::ensureDirectoryExists($this->geoIpDirectory);
+        $lock = fopen($this->geoIpDirectory.'/countries.mmdb.lock', 'c');
+        flock($lock, LOCK_EX);
+
+        app(CountryDatabaseUpdater::class)->updateIfDue();
+
+        fclose($lock);
+        Http::assertNothingSent();
+        $this->assertSame([], $reported->all());
+    }
+
+    public function test_auto_update_reports_an_unreadable_status_file_instead_of_throwing(): void
+    {
+        config(['site-analytics.geoip.auto_update' => true]);
+        Http::fake();
+        $reported = $this->reportedExceptions();
+        File::ensureDirectoryExists($this->geoIpDirectory);
+        File::put($this->geoIpDirectory.'/countries.json', json_encode(['last_attempt_at' => 'not a date']));
+
+        app(CountryDatabaseUpdater::class)->updateIfDue();
+
+        $this->assertCount(1, $reported);
+    }
+
+    /**
+     * @return Collection<int, \Throwable>
+     */
+    private function reportedExceptions(): Collection
+    {
+        $reported = collect();
+        $this->app->make(ExceptionHandler::class)->reportable(function (\Throwable $exception) use ($reported): void {
+            $reported->push($exception);
+        });
+
+        return $reported;
     }
 
     /**
