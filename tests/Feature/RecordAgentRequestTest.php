@@ -7,11 +7,14 @@ use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Session\ArraySessionHandler;
+use Illuminate\Session\Store;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Stifter\SiteAnalytics\AgentRecorder;
+use Stifter\SiteAnalytics\Detection\UserAgent;
 use Stifter\SiteAnalytics\Http\Middleware\RecordAgentRequest;
 use Stifter\SiteAnalytics\Models\AgentRequest;
 use Stifter\SiteAnalytics\Models\PageView;
@@ -219,6 +222,35 @@ class RecordAgentRequestTest extends TestCase
 
         $this->app->terminate();
 
+        $this->assertSame(1, AgentRequest::query()->count());
+    }
+
+    public function test_while_the_request_runs_nothing_is_classified_and_the_user_is_resolved_only_for_recorded_requests(): void
+    {
+        $resolved = 0;
+        $request = function (string $path) use (&$resolved): Request {
+            $request = Request::create($path, 'GET', server: ['HTTP_USER_AGENT' => self::BROWSER]);
+            $request->setLaravelSession(tap(new Store('test', new ArraySessionHandler(10)))->start());
+            $request->setUserResolver(function () use (&$resolved) {
+                $resolved++;
+
+                return null;
+            });
+
+            return $request;
+        };
+
+        $page = $request('/pricing');
+        app(RecordAgentRequest::class)->handle($page, fn () => response('<h1>Pricing</h1>', 200, ['Content-Type' => 'text/html']));
+        $this->assertFalse($page->attributes->has(UserAgent::class));
+        $this->app->terminate();
+        $this->assertSame(0, $resolved);
+        $this->assertSame(0, AgentRequest::query()->count());
+
+        app(RecordAgentRequest::class)->handle($request('/llms.txt'), fn () => response('# Example', 200, ['Content-Type' => 'text/markdown']));
+        $this->assertSame(0, $resolved);
+        $this->app->terminate();
+        $this->assertSame(1, $resolved);
         $this->assertSame(1, AgentRequest::query()->count());
     }
 

@@ -120,7 +120,7 @@ What is recorded, for GET and HEAD requests:
 
 Each row holds the kind, path, status, format (`markdown`, `html`, `text`, `xml`, `json`, `other`), how Markdown was asked for, the agent's name and category (see [Bots and AI agents](#bots-and-ai-agents)), the host claimed in a `Signature-Agent` header, and the daily visitor hash. No IP, no full user agent, no query string, no session. Browser-like clients are recorded as "unidentified": a person opening `/llms.txt`, or an agent posing as a browser.
 
-How it works: a global middleware looks at the path, the `Accept` header and the response's content type, which costs a few string comparisons. Matching requests are written after the response is sent, so they never slow it down, and a failing write is reported, never thrown. Until the migration has run, nothing is recorded and nothing breaks. `exclude`, `ignored_ips` and `ignore_authenticated` apply, `ignore_robots` does not.
+How it works: a global middleware only notes the request while it runs. After the response is sent it looks at the path, the `Accept` header, the response's content type and the user agent, and writes matching requests, so none of it slows the response down. A failing write is reported, never thrown. Until the migration has run, nothing is recorded and nothing breaks. `exclude`, `ignored_ips` and `ignore_authenticated` apply, `ignore_robots` does not.
 
 ```php
 'agents' => [

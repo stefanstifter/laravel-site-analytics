@@ -21,7 +21,7 @@ use Throwable;
 
 /**
  * Records requests for machine-readable files, for Markdown and, optionally, HTML pages fetched by AI agents.
- * Deciding is a few string checks on the request and response; the row is written after the response is sent,
+ * While the request runs it only notes the request and response; deciding and writing happen after the response is sent,
  * and nothing here ever throws into the request. Without the table (migrations not run yet) it stays silent.
  */
 final class AgentRecorder
@@ -77,7 +77,7 @@ final class AgentRecorder
     /**
      * Requests waiting to be written once the response has been sent.
      *
-     * @var array<int, array{0: Request, 1: array<string, string|int|null>}>
+     * @var array<int, array{0: Request, 1: Response}>
      */
     private array $pending = [];
 
@@ -94,15 +94,7 @@ final class AgentRecorder
 
         $request->attributes->set(self::RECORDED, true);
 
-        try {
-            $attributes = $this->attributes($request, $response);
-        } catch (Throwable $exception) {
-            report($exception);
-
-            return;
-        }
-
-        if ($attributes === null) {
+        if (! $this->isEnabled() || ! in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
             return;
         }
 
@@ -110,7 +102,7 @@ final class AgentRecorder
             app()->terminating(fn () => $this->storePending());
         }
 
-        $this->pending[] = [$request, $attributes];
+        $this->pending[] = [$request, $response];
     }
 
     /**
@@ -121,8 +113,18 @@ final class AgentRecorder
         $pending = $this->pending;
         $this->pending = [];
 
-        foreach ($pending as [$request, $attributes]) {
-            $this->store($request, $attributes);
+        foreach ($pending as [$request, $response]) {
+            try {
+                $attributes = $this->attributes($request, $response);
+            } catch (Throwable $exception) {
+                report($exception);
+
+                continue;
+            }
+
+            if ($attributes !== null) {
+                $this->store($request, $attributes);
+            }
         }
     }
 
@@ -133,7 +135,7 @@ final class AgentRecorder
      */
     public function attributes(Request $request, Response $response): ?array
     {
-        if (! $this->shouldTrack($request)) {
+        if (! $this->isEnabled() || ! in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
             return null;
         }
 
@@ -148,7 +150,7 @@ final class AgentRecorder
             default => null,
         } ?? ($this->isAgentPage($request, $response, $format, $userAgent) ? AgentRequest::PAGE : null);
 
-        if ($kind === null) {
+        if ($kind === null || $this->isIgnored($request)) {
             return null;
         }
 
@@ -269,17 +271,20 @@ final class AgentRecorder
         return null;
     }
 
+    private function isEnabled(): bool
+    {
+        return config('site-analytics.enabled') && config('site-analytics.agents.enabled', true);
+    }
+
     /**
      * The same rules as for page views, apart from ignore_robots: recording bots is the point.
+     * Asked only for requests that would be recorded, so no other request resolves the user.
      */
-    private function shouldTrack(Request $request): bool
+    private function isIgnored(Request $request): bool
     {
-        return config('site-analytics.enabled')
-            && config('site-analytics.agents.enabled', true)
-            && in_array($request->getMethod(), ['GET', 'HEAD'], true)
-            && ! in_array($request->ip(), config('site-analytics.ignored_ips', []), true)
-            && ! $this->isExcluded($request)
-            && ! (config('site-analytics.ignore_authenticated') && $request->hasSession() && $request->user() !== null);
+        return in_array($request->ip(), config('site-analytics.ignored_ips', []), true)
+            || $this->isExcluded($request)
+            || (config('site-analytics.ignore_authenticated') && $request->hasSession() && $request->user() !== null);
     }
 
     private function isExcluded(Request $request): bool

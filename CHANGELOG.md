@@ -13,6 +13,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 
 - One IP address can add at most 120 agent request rows per minute (`agents.max_per_minute`, `null` for no limit), so a flood of requests for `.md` paths or `llms.txt` cannot fill the table. Behind a proxy without TrustProxies the limit applies to the whole site.
 - Page views are written after the response is sent, so they add no queries to the page.
+- The agent middleware decides what to record after the response is sent too, and resolves the logged-in user only for requests it would record.
 - `SiteAnalytics::event()`, `search()` and `click()` never throw into your code. A failing write is reported and the call returns `null`.
 - The prune lottery deletes expired rows after the response is sent, not during the visitor's request.
 - `site-analytics:prune` and "Prune now" report page views too.
