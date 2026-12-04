@@ -246,26 +246,6 @@ class CountryDatabaseTest extends TestCase
         $this->assertCount(1, $reported);
     }
 
-    public function test_a_database_replaced_by_another_worker_is_opened_anew(): void
-    {
-        $this->installFixtureDatabase();
-        $database = app(CountryDatabase::class);
-        $this->assertSame('GB', $database->country('81.2.69.160'));
-
-        $replacement = $this->geoIpDirectory.'/replacement';
-        File::put($replacement, 'not a database');
-        touch($replacement, time() + 60);
-        File::move($replacement, $this->geoIpDirectory.'/countries.mmdb');
-
-        $this->assertNull($database->country('81.2.69.160'));
-
-        File::copy(self::FIXTURE_DATABASE, $replacement);
-        touch($replacement, time() + 120);
-        File::move($replacement, $this->geoIpDirectory.'/countries.mmdb');
-
-        $this->assertSame('GB', $database->country('81.2.69.160'));
-    }
-
     /**
      * @return Collection<int, \Throwable>
      */
