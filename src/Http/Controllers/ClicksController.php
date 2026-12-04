@@ -46,15 +46,6 @@ final class ClicksController
     }
 
     /**
-     * Build the numbers of a period without a group or link selected ahead of time, as site-analytics:warm-reports does.
-     */
-    public function warm(AnalyticsPeriod $period): bool
-    {
-        return Click::query()->exists()
-            && $this->cache->warm('clicks', $period, [false, null, null], fn (): array => $this->report($period, false, null, null));
-    }
-
-    /**
      * @return array<string, mixed>
      */
     private function report(AnalyticsPeriod $period, bool $grouped, ?string $group, ?string $link): array

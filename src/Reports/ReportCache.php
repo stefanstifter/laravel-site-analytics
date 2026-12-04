@@ -31,11 +31,6 @@ final class ReportCache
 
     private const KEY = 'site-analytics:report:';
 
-    /**
-     * How much longer than "cache_seconds" a report built ahead of time is kept, so it is still there while the next scheduled run builds its successor.
-     */
-    private const WARM_GRACE_SECONDS = 120;
-
     public function __construct(private readonly Repository $cache) {}
 
     /**
@@ -84,34 +79,6 @@ final class ReportCache
         }
 
         return $data;
-    }
-
-    /**
-     * Build a report ahead of time, for the site-analytics:warm-reports command, and keep it like remember() does:
-     * only when it was slow to build.
-     *
-     * @param  array<string, mixed>  $filters
-     * @param  Closure(): array<string, mixed>  $build
-     * @return bool Whether the report is in the cache now.
-     */
-    public function warm(string $report, AnalyticsPeriod $period, array $filters, Closure $build): bool
-    {
-        $seconds = (int) config('site-analytics.reports.cache_seconds');
-
-        if ($seconds <= 0) {
-            return false;
-        }
-
-        $startedAt = hrtime(true);
-        $data = $build();
-
-        if (! $this->isSlow($startedAt)) {
-            return false;
-        }
-
-        $this->put($this->key($report, $period, $filters), $data, $seconds + self::WARM_GRACE_SECONDS);
-
-        return true;
     }
 
     /**

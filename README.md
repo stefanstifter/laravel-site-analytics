@@ -203,15 +203,6 @@ Nothing here is needed on a small site.
 ],
 ```
 
-With a scheduler, you can build the reports ahead of time so nobody waits for one. The command skips what is switched off or not migrated, never runs twice at once and caches only what is slow:
-
-```php
-Schedule::command('site-analytics:warm-reports')->everyFiveMinutes();
-// or less often, with the cache time to match: ->hourly() and ANALYTICS_REPORT_CACHE_SECONDS=3600
-```
-
-It builds in the app's language; pass `--locale=de --locale=en` if your users read the reports in several.
-
 **Proxies.** Behind a proxy, load balancer or CDN, configure Laravel's [TrustProxies](https://laravel.com/docs/requests#configuring-trusted-proxies), or every visitor gets the proxy's IP and country. Visitors with the same browser then count as one, `ignored_ips` matches nobody, and the limits per IP address for clicks and agent requests apply to the whole site. The System page shows which IP and country the app sees for you.
 
 **Scheduled jobs instead of doing it while recording.** `site-analytics:prune` daily with `prune_lottery` set to `[0, 1]`, and `site-analytics:geoip-update` monthly.

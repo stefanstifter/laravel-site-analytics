@@ -34,14 +34,6 @@ class SearchesController
     }
 
     /**
-     * Build the numbers of a period ahead of time, as site-analytics:warm-reports does.
-     */
-    public function warm(AnalyticsPeriod $period): bool
-    {
-        return $this->cache->warm('searches', $period, [], fn (): array => $this->report($period));
-    }
-
-    /**
      * @return array<string, mixed>
      */
     private function report(AnalyticsPeriod $period): array
