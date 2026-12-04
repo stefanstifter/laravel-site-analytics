@@ -15,9 +15,11 @@ use Stifter\SiteAnalytics\Session\SessionHash;
 use Stifter\SiteAnalytics\Support\Host;
 use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
- * Records a page view for GET requests answered with a successful HTML page, once the response has been built.
+ * Records a page view for GET requests answered with a successful HTML page. The response is returned untouched;
+ * the row is written once it has been sent, and a failing write is reported, never thrown.
  */
 final class RecordPageView
 {
@@ -35,13 +37,43 @@ final class RecordPageView
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
-        $agent = UserAgent::fromRequest($request);
 
-        if ($this->isPage($request, $response) && $this->shouldRecord($request, $agent)) {
-            $this->record($request, $agent);
+        if (config('site-analytics.enabled') && $request->isMethod('GET') && $this->isPage($request, $response)) {
+            $recorded = false;
+
+            $this->app->terminating(function () use ($request, &$recorded): void {
+                if ($recorded) {
+                    return;
+                }
+
+                $recorded = true;
+                $this->recordAfterResponse($request);
+            });
         }
 
         return $response;
+    }
+
+    /**
+     * Decide and write once the response has been sent, so tracking adds no queries to the page and cannot break it.
+     */
+    private function recordAfterResponse(Request $request): void
+    {
+        try {
+            $agent = UserAgent::fromRequest($request);
+
+            if (! $this->shouldRecord($request, $agent)) {
+                return;
+            }
+
+            $this->record($request, $agent);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return;
+        }
+
+        $this->countryUpdater->updateIfDue();
     }
 
     /**
@@ -58,9 +90,7 @@ final class RecordPageView
 
     private function shouldRecord(Request $request, UserAgent $agent): bool
     {
-        return config('site-analytics.enabled')
-            && $request->isMethod('GET')
-            && ! in_array($request->ip(), config('site-analytics.ignored_ips', []), true)
+        return ! in_array($request->ip(), config('site-analytics.ignored_ips', []), true)
             && ! $this->isExcluded($request)
             && ! (config('site-analytics.ignore_robots') && $agent->isRobot())
             && ! (config('site-analytics.ignore_authenticated') && $request->user() !== null);
@@ -82,7 +112,7 @@ final class RecordPageView
     private function record(Request $request, UserAgent $agent): void
     {
         PageView::query()->create([
-            'uri' => str_replace($request->root(), '', $request->url()) ?: '/',
+            'uri' => mb_substr(str_replace($request->root(), '', $request->url()) ?: '/', 0, self::MAX_LENGTH),
             'session' => SessionHash::fromRequest($request),
             'visitor' => $this->visitorIdentifier->identify($request),
             'source' => $this->source($request),
@@ -92,8 +122,6 @@ final class RecordPageView
             'host' => $request->getHost(),
             ...$this->utmParameters($request),
         ]);
-
-        $this->app->terminating(fn () => $this->countryUpdater->updateIfDue());
     }
 
     /**

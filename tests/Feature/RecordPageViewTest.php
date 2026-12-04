@@ -2,12 +2,18 @@
 
 namespace Stifter\SiteAnalytics\Tests\Feature;
 
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Stifter\SiteAnalytics\Http\Middleware\RecordPageView;
 use Stifter\SiteAnalytics\Models\PageView;
 use Stifter\SiteAnalytics\Tests\Concerns\UsesCountryDatabase;
 use Stifter\SiteAnalytics\Tests\TestCase;
@@ -91,6 +97,49 @@ class RecordPageViewTest extends TestCase
         $this->withServerVariables(['REMOTE_ADDR' => '89.160.20.112'])->get('/about')->assertOk();
         $this->assertSame('SE', PageView::query()->latest('id')->first()->country_code);
         Http::assertSentCount(1);
+    }
+
+    public function test_the_page_view_is_written_only_after_the_response_and_the_response_is_unchanged(): void
+    {
+        $request = Request::create('/about', 'GET', server: ['HTTP_USER_AGENT' => self::PHONE_USER_AGENT]);
+        $original = response('<h1>About</h1>');
+        $queries = 0;
+        DB::listen(function () use (&$queries): void {
+            $queries++;
+        });
+
+        $response = app(RecordPageView::class)->handle($request, fn () => $original);
+
+        $this->assertSame($original, $response);
+        $this->assertSame(0, $queries);
+        $this->assertSame(0, PageView::query()->count());
+
+        $this->app->terminate();
+        $this->app->terminate();
+
+        $this->assertSame(1, PageView::query()->count());
+    }
+
+    public function test_a_failing_write_is_reported_but_does_not_break_the_page(): void
+    {
+        Schema::drop('page_views');
+        $reported = [];
+        $this->app->make(ExceptionHandler::class)->reportable(function (QueryException $exception) use (&$reported): void {
+            $reported[] = $exception;
+        });
+
+        $this->get('/about')->assertOk()->assertSee('about');
+
+        $this->assertCount(1, $reported);
+    }
+
+    public function test_paths_longer_than_the_column_are_cut(): void
+    {
+        Route::middleware(['web', 'site-analytics'])->get('pages/{slug}', fn (): string => 'page');
+
+        $this->get('/pages/'.str_repeat('a', 300))->assertOk();
+
+        $this->assertSame('/pages/'.str_repeat('a', 248), PageView::query()->sole()->uri);
     }
 
     public function test_root_is_recorded_as_slash(): void

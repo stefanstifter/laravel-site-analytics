@@ -2,6 +2,17 @@
 
 All notable changes to this package. It follows [Semantic Versioning](https://semver.org); until 1.0, minor versions may break things.
 
+## Unreleased
+
+### Changed
+
+- Page views are written after the response is sent, so they add no queries to the page.
+
+### Fixed
+
+- A failing page view write (missing table, database down) is reported instead of turning the page into a 500.
+- Paths longer than 255 characters are cut instead of failing the write on MySQL.
+
 ## 0.5.0 - 2026-12-01
 
 ### Added
