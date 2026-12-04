@@ -23,6 +23,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 - A failing page view write (missing table, database down) is reported instead of turning the page into a 500.
 - Paths longer than 255 characters are cut instead of failing the write on MySQL.
 - A `prune_lottery` of `[0, 0]` no longer throws while recording an event.
+- A database that is down while an agent request is written is reported, once per five minutes, instead of being taken for a missing table and swallowed. The pause after a failed write is kept in the cache, so it also holds under PHP-FPM.
 
 ## 0.5.0 - 2026-12-01
 

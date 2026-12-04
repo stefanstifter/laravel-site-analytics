@@ -6,6 +6,8 @@ namespace Stifter\SiteAnalytics;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -61,11 +63,16 @@ final class AgentRecorder
     private const URI_LENGTH = 255;
 
     /**
-     * After a write failed because the table is missing, how long to skip writes before trying again.
+     * After a write failed (table missing, database down), how long to skip writes before trying again.
      */
-    private const MISSING_TABLE_PAUSE_SECONDS = 300;
+    private const PAUSE_SECONDS = 300;
 
-    private ?int $tableMissingSince = null;
+    /**
+     * Cache key that keeps the pause across requests and workers.
+     */
+    private const PAUSED = 'site-analytics:agent-writes-paused';
+
+    private ?int $pausedAt = null;
 
     /**
      * Requests waiting to be written once the response has been sent.
@@ -163,12 +170,13 @@ final class AgentRecorder
 
     /**
      * Write the row. Failures are reported, never thrown; a missing table is not even reported.
+     * After a failure, writes pause for a while, so a database that is down is reported once and not tried on every request.
      *
      * @param  array<string, string|int|null>  $attributes
      */
     public function store(Request $request, array $attributes): ?AgentRequest
     {
-        if ($this->tableMissingSince !== null && time() - $this->tableMissingSince < self::MISSING_TABLE_PAUSE_SECONDS) {
+        if ($this->isPaused()) {
             return null;
         }
 
@@ -181,13 +189,12 @@ final class AgentRecorder
                 ...$attributes,
                 'visitor' => $this->visitorIdentifier->identify($request),
             ]);
-            $this->tableMissingSince = null;
         } catch (Throwable $exception) {
-            if ($this->tableIsMissing()) {
-                $this->tableMissingSince = time();
-            } else {
+            if ($this->tableExists() !== false) {
                 report($exception);
             }
+
+            $this->pause();
 
             return null;
         }
@@ -373,12 +380,47 @@ final class AgentRecorder
         return array_values(array_filter(self::STATIC_FILES, fn (string $file): bool => is_file(public_path($file))));
     }
 
+    /**
+     * Whether the table cannot be used: it does not exist, or the database cannot be asked.
+     */
     public function tableIsMissing(): bool
     {
+        return $this->tableExists() !== true;
+    }
+
+    /**
+     * Null when the database cannot be asked, e.g. because the connection is down.
+     */
+    private function tableExists(): ?bool
+    {
         try {
-            return ! Schema::hasTable((new AgentRequest)->getTable());
+            return Schema::hasTable((new AgentRequest)->getTable());
         } catch (Throwable) {
+            return null;
+        }
+    }
+
+    private function isPaused(): bool
+    {
+        if ($this->pausedAt !== null && Carbon::now()->getTimestamp() - $this->pausedAt < self::PAUSE_SECONDS) {
             return true;
+        }
+
+        try {
+            return (bool) Cache::get(self::PAUSED, false);
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    private function pause(): void
+    {
+        $this->pausedAt = Carbon::now()->getTimestamp();
+
+        try {
+            Cache::put(self::PAUSED, true, self::PAUSE_SECONDS);
+        } catch (Throwable) {
+            // The pause still holds for this worker.
         }
     }
 }

@@ -7,6 +7,7 @@ use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
@@ -246,6 +247,50 @@ class RecordAgentRequestTest extends TestCase
         $this->get('/llms.txt')->assertOk()->assertSee('# Example');
 
         $this->assertSame(['Database is gone'], $reported);
+    }
+
+    public function test_a_database_that_is_down_is_reported_once_and_then_writes_pause(): void
+    {
+        $reported = 0;
+        $this->app->make(ExceptionHandler::class)->reportable(function (\Throwable $exception) use (&$reported): void {
+            $reported++;
+        });
+        config(['database.connections.down' => ['driver' => 'mysql', 'host' => '127.0.0.1', 'port' => 1, 'database' => 'x', 'username' => 'x', 'password' => 'x']]);
+        $working = config('database.default');
+        config(['database.default' => 'down']);
+
+        try {
+            $this->get('/llms.txt')->assertOk()->assertSee('# Example');
+            $this->get('/llms.txt')->assertOk();
+            $this->app->forgetInstance(AgentRecorder::class);
+            $this->get('/llms.txt')->assertOk();
+        } finally {
+            config(['database.default' => $working]);
+        }
+
+        $this->assertSame(1, $reported);
+
+        $this->get('/llms.txt')->assertOk();
+        $this->assertSame(0, AgentRequest::query()->count());
+
+        $this->travel(301)->seconds();
+        $this->get('/llms.txt')->assertOk();
+        $this->assertSame(1, AgentRequest::query()->count());
+    }
+
+    public function test_the_pause_after_a_missing_table_holds_for_other_workers_too(): void
+    {
+        Schema::drop('analytics_agent_requests');
+        $this->get('/llms.txt')->assertOk();
+
+        $this->app->forgetInstance(AgentRecorder::class);
+        $queries = 0;
+        DB::listen(function () use (&$queries): void {
+            $queries++;
+        });
+        $this->get('/llms.txt')->assertOk();
+
+        $this->assertSame(0, $queries);
     }
 
     public function test_a_request_is_recorded_once_even_with_the_route_alias_as_well(): void
