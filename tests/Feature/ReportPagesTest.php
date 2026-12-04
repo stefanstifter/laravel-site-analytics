@@ -2,6 +2,7 @@
 
 namespace Stifter\SiteAnalytics\Tests\Feature;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
@@ -137,6 +138,22 @@ class ReportPagesTest extends TestCase
             ->assertSee('data-term="alps"', false)
             ->assertSee('sa-badge', false)
             ->assertSee('data-filter-value="Europe"', false);
+    }
+
+    public function test_on_postgresql_the_searches_page_compares_the_result_count_as_a_number(): void
+    {
+        config(['database.connections.unreachable' => ['driver' => 'pgsql', 'host' => '127.0.0.1', 'port' => 1, 'database' => 'x', 'username' => 'x', 'password' => 'x']]);
+        $working = config('database.default');
+        config(['database.default' => 'unreachable']);
+
+        try {
+            $this->withoutExceptionHandling()->get('/dashboard/analytics/searches');
+            $this->fail('The query should not have reached a database.');
+        } catch (QueryException $exception) {
+            $this->assertStringContainsString('WHEN ("properties"->>\'results\')::numeric = 0 THEN', $exception->getSql());
+        } finally {
+            config(['database.default' => $working]);
+        }
     }
 
     public function test_the_reports_are_translated_into_german(): void

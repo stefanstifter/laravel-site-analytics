@@ -23,9 +23,14 @@ class SearchesController
             ->where('name', AnalyticsEvent::SEARCH)
             ->whereBetween('created_at', [$period->startDate, $period->endDate]);
 
-        $grammar = $searches()->getQuery()->getGrammar();
+        $query = $searches()->getQuery();
+        $grammar = $query->getGrammar();
         $termSql = 'LOWER('.$grammar->wrap('properties->term').')';
-        $withoutResultsSql = 'SUM(CASE WHEN '.$grammar->wrap('properties->results').' = 0 THEN 1 ELSE 0 END)';
+        // PostgreSQL reads JSON values as text and does not compare text with a number, so the count is cast there.
+        $resultsSql = $query->getConnection()->getDriverName() === 'pgsql'
+            ? '('.$grammar->wrap('properties->results').')::numeric'
+            : $grammar->wrap('properties->results');
+        $withoutResultsSql = 'SUM(CASE WHEN '.$resultsSql.' = 0 THEN 1 ELSE 0 END)';
 
         $totals = $searches()
             ->selectRaw('COUNT(*) as searches')
