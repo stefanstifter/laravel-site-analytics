@@ -88,6 +88,7 @@ final class RecordPageView
 
         return $response->isSuccessful()
             && ($contentType === '' || str_contains(strtolower($contentType), 'text/html'))
+            && ! Page::isDownload($response)
             && ! Page::isPrefetch($request);
     }
 

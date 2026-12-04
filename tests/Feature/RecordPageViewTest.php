@@ -248,6 +248,16 @@ class RecordPageViewTest extends TestCase
         $this->assertSame(0, PageView::query()->count());
     }
 
+    public function test_it_skips_downloads_even_when_they_are_labelled_as_html(): void
+    {
+        Route::middleware(['web', 'site-analytics'])->get('export', fn () => response()->streamDownload(fn () => print ('a,b'), 'export.csv'));
+
+        $response = $this->get('/export')->assertOk();
+
+        $this->assertStringContainsString('text/html', (string) $response->headers->get('Content-Type'));
+        $this->assertSame(0, PageView::query()->count());
+    }
+
     public function test_it_skips_requests_other_than_get(): void
     {
         $this->withoutMiddleware(ValidateCsrfToken::class)

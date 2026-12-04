@@ -355,6 +355,7 @@ final class AgentRecorder
         return $categories !== []
             && $format === 'html'
             && $response->isSuccessful()
+            && ! Page::isDownload($response)
             && ! Page::isPrefetch($request)
             && in_array($userAgent->agent()?->category, $categories, true);
     }

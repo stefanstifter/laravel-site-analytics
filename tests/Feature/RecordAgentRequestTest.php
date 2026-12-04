@@ -130,6 +130,15 @@ class RecordAgentRequestTest extends TestCase
         $this->assertSame(1, PageView::query()->count());
     }
 
+    public function test_downloads_are_no_html_pages(): void
+    {
+        Route::get('export', fn () => response()->streamDownload(fn () => print ('a,b'), 'export.csv'));
+
+        $this->get('/export')->assertOk();
+
+        $this->assertSame(0, AgentRequest::query()->count());
+    }
+
     public function test_html_page_views_can_cover_other_categories_or_be_switched_off(): void
     {
         config()->set('site-analytics.agents.html_page_views', ['search_engine']);

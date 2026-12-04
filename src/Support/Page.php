@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Stifter\SiteAnalytics\Support;
 
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * What page views and agent page fetches have in common: which requests are for a page somebody looks at.
@@ -29,5 +30,13 @@ final class Page
         }
 
         return false;
+    }
+
+    /**
+     * Whether the response is a file to save, not a page. Laravel labels streamed downloads without a content type as HTML.
+     */
+    public static function isDownload(Response $response): bool
+    {
+        return str_starts_with(strtolower(trim((string) $response->headers->get('Content-Disposition'))), 'attachment');
     }
 }
