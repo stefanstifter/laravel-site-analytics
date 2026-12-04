@@ -44,7 +44,7 @@ class UserAgentTest extends TestCase
             'Claude Code web fetch' => ['Claude-User (claude-code/2.0.14; +https://support.anthropic.com/)', 'robot', 'Other'],
             'Cursor' => ['Cursor/1.7', 'robot', 'Other'],
             'OpenCode' => ['opencode/0.15.3', 'robot', 'Other'],
-            'empty' => ['', 'desktop', 'Other'],
+            'empty' => ['', 'robot', 'Other'],
         ];
     }
 

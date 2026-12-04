@@ -25,6 +25,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 - A failing page view write (missing table, database down) is reported instead of turning the page into a 500.
 - Paths longer than 255 characters are cut instead of failing the write on MySQL.
 - A `prune_lottery` of `[0, 0]` no longer throws while recording an event.
+- Requests without a user agent count as bots ("Unknown bot"), not as visitors on a desktop.
 - A country database replaced by an update in another worker, e.g. under Octane, is opened anew instead of read from the old file until the worker restarts.
 - A database that is down while an agent request is written is reported, once per five minutes, instead of being taken for a missing table and swallowed. The pause after a failed write is kept in the cache, so it also holds under PHP-FPM.
 

@@ -269,6 +269,13 @@ class RecordPageViewTest extends TestCase
         $this->assertSame(0, PageView::query()->count());
     }
 
+    public function test_requests_without_a_user_agent_are_not_visitors(): void
+    {
+        $this->withHeader('User-Agent', '')->get('/about')->assertOk();
+
+        $this->assertSame(0, PageView::query()->count());
+    }
+
     public function test_it_records_robots_as_robot_device_when_configured(): void
     {
         config()->set('site-analytics.ignore_robots', false);

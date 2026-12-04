@@ -10,6 +10,7 @@ use Jaybizzle\CrawlerDetect\CrawlerDetect;
 /**
  * Names the bot or AI agent behind a user agent: first the app's "agents.user_agents" entries, then the package's
  * list in resources/agents.php, then any other bot CrawlerDetect knows, by its product token. Browsers give null.
+ * A request without a user agent is a bot too: browsers always send one.
  */
 final class AgentCatalog
 {
@@ -17,6 +18,11 @@ final class AgentCatalog
      * Longest product token kept for bots that are not in the catalogue.
      */
     public const TOKEN_LENGTH = 100;
+
+    /**
+     * The name of bots that give none: no user agent at all, or one without a product token.
+     */
+    public const UNKNOWN = 'Unknown bot';
 
     /**
      * @var array<int, array{pattern: string, name: string, operator: string|null, category: string}>|null
@@ -28,7 +34,7 @@ final class AgentCatalog
     public static function identify(string $userAgent): ?Agent
     {
         if (trim($userAgent) === '') {
-            return null;
+            return new Agent(self::UNKNOWN, Agent::OTHER_BOT);
         }
 
         foreach (self::entries() as $entry) {
@@ -43,7 +49,7 @@ final class AgentCatalog
             return null;
         }
 
-        return new Agent(self::productToken($userAgent, $crawlerDetect->getMatches()) ?? 'Unknown bot', Agent::OTHER_BOT);
+        return new Agent(self::productToken($userAgent, $crawlerDetect->getMatches()) ?? self::UNKNOWN, Agent::OTHER_BOT);
     }
 
     /**

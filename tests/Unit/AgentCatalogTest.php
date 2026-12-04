@@ -59,10 +59,19 @@ class AgentCatalogTest extends TestCase
         foreach ([
             'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
             'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
-            '',
         ] as $userAgent) {
             $this->assertNull(AgentCatalog::identify($userAgent));
             $this->assertFalse((new UserAgent($userAgent))->isRobot());
+        }
+    }
+
+    public function test_a_request_without_a_user_agent_is_an_unknown_bot(): void
+    {
+        foreach (['', '   '] as $userAgent) {
+            $agent = AgentCatalog::identify($userAgent);
+
+            $this->assertSame(['Unknown bot', Agent::OTHER_BOT], [$agent?->name, $agent?->category]);
+            $this->assertTrue((new UserAgent($userAgent))->isRobot());
         }
     }
 
