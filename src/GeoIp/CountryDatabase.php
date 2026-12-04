@@ -16,6 +16,8 @@ final class CountryDatabase
 {
     private ?Reader $reader = null;
 
+    private int|false $modifiedAt = false;
+
     public function path(): string
     {
         return (string) config('site-analytics.geoip.database');
@@ -85,18 +87,35 @@ final class CountryDatabase
     {
         $this->reader?->close();
         $this->reader = null;
+        $this->modifiedAt = false;
     }
 
+    /**
+     * The open database. A file replaced or removed since it was opened, e.g. by an update in another worker, is opened anew.
+     */
     private function reader(): ?Reader
     {
-        if ($this->reader !== null || ! is_file($this->path())) {
+        $path = $this->path();
+        clearstatcache(true, $path);
+        $modifiedAt = is_file($path) ? filemtime($path) : false;
+
+        if ($this->reader !== null && $modifiedAt === $this->modifiedAt) {
             return $this->reader;
         }
 
+        $this->forget();
+
+        if ($modifiedAt === false) {
+            return null;
+        }
+
         try {
-            return $this->reader = new Reader($this->path());
+            $this->reader = new Reader($path);
+            $this->modifiedAt = $modifiedAt;
         } catch (Throwable) {
             return null;
         }
+
+        return $this->reader;
     }
 }
