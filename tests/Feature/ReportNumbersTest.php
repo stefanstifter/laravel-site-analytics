@@ -156,7 +156,7 @@ class ReportNumbersTest extends TestCase
         for ($i = 0; $i < 300; $i++) {
             $link = $this->number(12);
             $clicks[] = [
-                'group_name' => $this->pick(['Hero', 'Hero', 'Footer', 'Side projects', null]),
+                'group_name' => $this->pick(['Hero', 'Hero', 'Footer', 'Sidebar', null]),
                 'label' => $link % 5 === 0 ? 'Button '.$link : 'Link '.$link.$this->pick(['', '', ' (new)']),
                 'href' => $link % 5 === 0 ? null : ($link % 2 === 0 ? 'https://site'.$link.'.example/x' : '/page-'.$link),
                 'target_host' => $link % 5 !== 0 && $link % 2 === 0 ? 'site'.$link.'.example' : null,

@@ -70,8 +70,8 @@ Find out which of your links and offers people actually click. Add the script to
 Then mark what to count:
 
 ```blade
-<section data-track-group="Side projects">
-    <a href="https://example.com">AI Agent</a>          {{-- "AI Agent" in "Side projects" --}}
+<section data-track-group="Sidebar">
+    <a href="https://example.com">Demo app</a>          {{-- "Demo app" in "Sidebar" --}}
     <button>Request offer</button>                       {{-- buttons count too --}}
 </section>
 
@@ -89,7 +89,7 @@ How it works: one click listener sends `group`, `label`, `href` and the page pat
 The script takes your CSP nonce with `nonce="…"`, and uses Vite's nonce when one is set. For clicks the browser can't see, such as a redirect route, record them from PHP:
 
 ```php
-SiteAnalytics::click('AI Agent', group: 'Side projects', href: $url);
+SiteAnalytics::click('Demo app', group: 'Sidebar', href: $url);
 ```
 
 ## Bots and AI agents
@@ -176,7 +176,7 @@ To add your own tab after Overview, Searches, Clicks and Agents, register a rout
 
 ```php
 'extra_navigation' => [
-    ['label' => 'Races', 'route' => 'admin.analytics.races'],
+    ['label' => 'Products', 'route' => 'admin.analytics.products'],
 ],
 ```
 

@@ -28,13 +28,13 @@ class RecordClickTest extends TestCase
 
     protected function defineEnvironment($app): void
     {
-        $app['config']->set('app.url', 'https://stso.test');
+        $app['config']->set('app.url', 'https://site.test');
     }
 
     protected function defineRoutes($router): void
     {
         Route::middleware('web')->get('projects/redirect', function (): string {
-            SiteAnalytics::click('AI Agent', 'Side projects', 'https://agent.example.com');
+            SiteAnalytics::click('Demo app', 'Sidebar', 'https://agent.example.com');
 
             return 'ok';
         });
@@ -47,13 +47,13 @@ class RecordClickTest extends TestCase
 
     public function test_it_records_a_click_with_group_destination_page_and_visitor(): void
     {
-        $this->click(['label' => 'AI Agent', 'group' => 'Side projects', 'href' => 'https://www.Agent.example.com/start?ref=1', 'page' => '/en/projects'])
+        $this->click(['label' => 'Demo app', 'group' => 'Sidebar', 'href' => 'https://www.Agent.example.com/start?ref=1', 'page' => '/en/projects'])
             ->assertNoContent();
 
         $click = Click::query()->sole();
 
-        $this->assertSame('Side projects', $click->group_name);
-        $this->assertSame('AI Agent', $click->label);
+        $this->assertSame('Sidebar', $click->group_name);
+        $this->assertSame('Demo app', $click->label);
         $this->assertSame('https://www.Agent.example.com/start?ref=1', $click->href);
         $this->assertSame('agent.example.com', $click->target_host);
         $this->assertSame('/en/projects', $click->uri);
@@ -80,12 +80,12 @@ class RecordClickTest extends TestCase
     public static function destinations(): array
     {
         return [
-            'own site, absolute' => ['https://stso.test/en/assistant?plan=pro#pricing', '/en/assistant?plan=pro#pricing', null],
-            'own site, www and http' => ['http://www.stso.test', '/', null],
+            'own site, absolute' => ['https://site.test/en/assistant?plan=pro#pricing', '/en/assistant?plan=pro#pricing', null],
+            'own site, www and http' => ['http://www.site.test', '/', null],
             'own site, relative' => ['/en/contact', '/en/contact', null],
-            'own site, path posing as another host' => ['https://stso.test//evil.test/login', '/evil.test/login', null],
+            'own site, path posing as another host' => ['https://site.test//evil.test/login', '/evil.test/login', null],
             'other site' => ['https://github.com/stefanstifter', 'https://github.com/stefanstifter', 'github.com'],
-            'email' => ['mailto:hello@stso.test', 'mailto:hello@stso.test', null],
+            'email' => ['mailto:hello@site.test', 'mailto:hello@site.test', null],
             'phone' => ['tel:+43123456', 'tel:+43123456', null],
             'script' => ['javascript:alert(1)', null, null],
             'protocol relative' => ['//evil.test/x', null, null],
@@ -128,7 +128,7 @@ class RecordClickTest extends TestCase
         return [
             'no label' => [['page' => '/']],
             'no page' => [['label' => 'Link']],
-            'page is a full URL' => [['label' => 'Link', 'page' => 'https://stso.test/']],
+            'page is a full URL' => [['label' => 'Link', 'page' => 'https://site.test/']],
             'label too long' => [['label' => str_repeat('a', 151), 'page' => '/']],
             'label is an array' => [['label' => ['a'], 'page' => '/']],
         ];
@@ -219,7 +219,7 @@ class RecordClickTest extends TestCase
         config(['site-analytics.exclude' => ['admin', 'admin/*']]);
 
         $this->click(['label' => 'Admin', 'page' => '/admin']);
-        $this->click(['label' => 'Enquiry', 'page' => '/admin/enquiries/4']);
+        $this->click(['label' => 'Order', 'page' => '/admin/orders/4']);
         $this->click(['label' => 'Home', 'page' => '/']);
 
         $this->assertSame(['Home'], Click::query()->pluck('label')->all());
@@ -260,7 +260,7 @@ class RecordClickTest extends TestCase
         $this->withHeader('User-Agent', self::PHONE_USER_AGENT)->get('/projects/redirect')->assertOk();
 
         $click = Click::query()->sole();
-        $this->assertSame(['Side projects', 'AI Agent', 'https://agent.example.com', 'agent.example.com', '/projects/redirect'], [$click->group_name, $click->label, $click->href, $click->target_host, $click->uri]);
+        $this->assertSame(['Sidebar', 'Demo app', 'https://agent.example.com', 'agent.example.com', '/projects/redirect'], [$click->group_name, $click->label, $click->href, $click->target_host, $click->uri]);
     }
 
     #[DefineEnvironment('disableClicks')]

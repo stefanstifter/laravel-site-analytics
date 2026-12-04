@@ -35,7 +35,7 @@ class RecordPageViewTest extends TestCase
             Route::get('/', fn (): string => 'home');
             Route::get('about', fn (): string => 'about');
             Route::post('about', fn (): string => 'posted');
-            Route::get('admin/races', fn (): string => 'admin');
+            Route::get('admin/products', fn (): string => 'admin');
             Route::get('old', fn () => redirect('/'));
             Route::get('missing', fn () => abort(404));
             Route::get('feed.json', fn (): array => ['items' => []]);
@@ -201,7 +201,7 @@ class RecordPageViewTest extends TestCase
         return [
             'external site' => ['https://www.google.com/search?q=ultra', 'google.com'],
             'external site with digits and port' => ['https://t3n.de:443/news', 't3n.de'],
-            'own request host' => ['http://localhost/races/x', null],
+            'own request host' => ['http://localhost/products/x', null],
             'app' => ['android-app://com.google.android.gm/', 'android-app://com.google.android.gm/'],
         ];
     }
@@ -218,7 +218,7 @@ class RecordPageViewTest extends TestCase
     {
         config()->set('app.url', 'https://example.com');
 
-        foreach (['https://www.example.com/', 'https://EXAMPLE.com/races/x', 'https://example.com'] as $referrer) {
+        foreach (['https://www.example.com/', 'https://EXAMPLE.com/products/x', 'https://example.com'] as $referrer) {
             $this->withHeader('Referer', $referrer)->get('http://www.example.com/about')->assertOk();
             $this->withHeader('Referer', $referrer)->get('http://example.com/about')->assertOk();
         }
@@ -301,7 +301,7 @@ class RecordPageViewTest extends TestCase
     {
         config()->set('site-analytics.exclude', ['/admin', '/admin/*', 'http://localhost/about']);
 
-        $this->get('/admin/races')->assertOk();
+        $this->get('/admin/products')->assertOk();
         $this->get('/about')->assertOk();
         $this->get('/')->assertOk();
 

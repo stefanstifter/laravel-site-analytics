@@ -12,8 +12,8 @@
                 <p>{{ __('Add the script to the layout of your public pages, once:') }}</p>
                 <pre class="sa-pre"><code>&lt;x-site-analytics::script /&gt;</code></pre>
                 <p>{{ __('Then mark what to count. Every link and button inside a group is counted, labelled with its text:') }}</p>
-                <pre class="sa-pre"><code>&lt;section data-track-group="Side projects"&gt;
-    &lt;a href="https://example.com"&gt;AI Agent&lt;/a&gt;
+                <pre class="sa-pre"><code>&lt;section data-track-group="Sidebar"&gt;
+    &lt;a href="https://example.com"&gt;Demo app&lt;/a&gt;
 &lt;/section&gt;
 
 &lt;a href="/contact" data-track="Hero CTA"&gt;Get in touch&lt;/a&gt;</code></pre>

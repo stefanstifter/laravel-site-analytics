@@ -28,7 +28,7 @@ class EventRecorder
     ) {}
 
     /**
-     * Record an event for the current request, e.g. SiteAnalytics::event('outbound_click', $race, ['url' => $url]).
+     * Record an event for the current request, e.g. SiteAnalytics::event('outbound_click', $product, ['url' => $url]).
      * Outside an HTTP request (console command, queue job) nothing is recorded, here and in search() and click().
      *
      * @param  array<string, mixed>  $properties
@@ -53,7 +53,7 @@ class EventRecorder
     }
 
     /**
-     * Record a click for the current request, e.g. SiteAnalytics::click('AI Agent', 'Side projects', $url), for links the browser script cannot see, such as redirects.
+     * Record a click for the current request, e.g. SiteAnalytics::click('Demo app', 'Sidebar', $url), for links the browser script cannot see, such as redirects.
      */
     public function click(string $label, ?string $group = null, ?string $href = null): ?Click
     {
@@ -106,7 +106,7 @@ class EventRecorder
     /**
      * Record a search with its filters and result count. Consecutive keystrokes of one visitor are merged into a single search.
      *
-     * @param  string  $context  Which search UI this came from, e.g. "race-listing".
+     * @param  string  $context  Which search UI this came from, e.g. "product-listing".
      * @param  array<string, string>  $filters  Active filters, keyed by filter name; empty values are dropped.
      */
     public function recordSearch(Request $request, string $context, string $term, array $filters, int $results): ?AnalyticsEvent

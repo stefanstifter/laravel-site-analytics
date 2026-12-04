@@ -61,7 +61,7 @@ return [
 
     /**
      * Clicks on links and buttons, sent by <x-site-analytics::script /> in your layout and shown on the Clicks tab.
-     * Mark what to count with data-track-group="Side projects" on a container, or data-track="Hero CTA" on a single link.
+     * Mark what to count with data-track-group="Sidebar" on a container, or data-track="Hero CTA" on a single link.
      * With "outbound", every link that leaves the site (other hosts, mailto: and tel:) counts too, without markup.
      * The same rules as for page views apply: bots, ignored IPs, excluded paths and, by default, logged-in users are not recorded.
      */
@@ -107,7 +107,7 @@ return [
 
     /**
      * The app's own report tabs, shown after the package's Overview, Searches, Clicks and Agents tabs. Tabs whose route does not exist are skipped.
-     * E.g. ['label' => 'Races', 'route' => 'admin.analytics.races'].
+     * E.g. ['label' => 'Products', 'route' => 'admin.analytics.products'].
      */
     'extra_navigation' => [],
 
@@ -117,7 +117,7 @@ return [
     'ignore_authenticated' => true,
 
     /**
-     * Searches by the same visitor within this many seconds, whose term extends or shortens the previous one, update that search instead of adding a new one (typing "tra", "trans", "transcon" is one search).
+     * Searches by the same visitor within this many seconds, whose term extends or shortens the previous one, update that search instead of adding a new one (typing "lap", "lapt", "laptop" is one search).
      */
     'search_refine_seconds' => 10,
 

@@ -101,17 +101,17 @@ class ReportPagesTest extends TestCase
 
     public function test_app_tabs_sit_between_the_reports_and_system_and_keep_the_selected_period(): void
     {
-        Route::get('dashboard/analytics/races', fn (): string => 'races')->name('admin.analytics.races');
+        Route::get('dashboard/analytics/products', fn (): string => 'products')->name('admin.analytics.products');
         config(['site-analytics.extra_navigation' => [
-            ['label' => 'Races', 'route' => 'admin.analytics.races'],
+            ['label' => 'Products', 'route' => 'admin.analytics.products'],
             ['label' => 'Gone', 'route' => 'admin.analytics.gone'],
         ]]);
 
         $response = $this->get('/dashboard/analytics?period=7')->assertOk();
 
         preg_match_all('/data-tab="([^"]+)"/', $response->getContent(), $tabs);
-        $this->assertSame(['admin.analytics.overview', 'admin.analytics.searches', 'admin.analytics.clicks', 'admin.analytics.agents', 'admin.analytics.races', 'admin.analytics.system'], $tabs[1]);
-        $response->assertSee('href="http://localhost/dashboard/analytics/races?period=7"', false);
+        $this->assertSame(['admin.analytics.overview', 'admin.analytics.searches', 'admin.analytics.clicks', 'admin.analytics.agents', 'admin.analytics.products', 'admin.analytics.system'], $tabs[1]);
+        $response->assertSee('href="http://localhost/dashboard/analytics/products?period=7"', false);
     }
 
     public function test_the_countries_panel_points_to_the_system_page_while_the_database_is_missing(): void

@@ -72,7 +72,7 @@ class EventRecorderTest extends TestCase
         $recorder = app(EventRecorder::class);
         $request = $this->request(self::BROWSER_USER_AGENT);
 
-        foreach (['tra', 'trans', 'transcon', 'trans'] as $term) {
+        foreach (['tra', 'trans', 'transit', 'trans'] as $term) {
             $recorder->recordSearch($request, 'listing', $term, ['region' => 'alps'], 3);
         }
         $recorder->recordSearch($request, 'listing', 'ultra', [], 0);
@@ -154,7 +154,7 @@ class EventRecorderTest extends TestCase
 
     private function request(string $userAgent): Request
     {
-        $request = Request::create('/races/x', server: ['HTTP_USER_AGENT' => $userAgent]);
+        $request = Request::create('/products/x', server: ['HTTP_USER_AGENT' => $userAgent]);
         $request->setLaravelSession(tap(new Store('test', new ArraySessionHandler(10)))->start());
 
         return $request;

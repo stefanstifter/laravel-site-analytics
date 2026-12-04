@@ -39,7 +39,7 @@ class ClicksReportTest extends TestCase
             ->assertOk()
             ->assertSee('data-clicks-setup', false)
             ->assertSee('&lt;x-site-analytics::script /&gt;', false)
-            ->assertSee('data-track-group="Side projects"', false)
+            ->assertSee('data-track-group="Sidebar"', false)
             ->assertSee('Links to other sites, mailto: and tel: are counted without markup.')
             ->assertDontSee('data-summary-clicks', false);
     }
@@ -54,10 +54,10 @@ class ClicksReportTest extends TestCase
             ->assertSee('data-summary-clickers="4"', false)
             // 4 of the 5 visitors to /en/projects and / clicked.
             ->assertSee('data-summary-click-rate="80"', false)
-            ->assertSee('data-group="Side projects" data-clicks="3" data-visitors="3"', false)
+            ->assertSee('data-group="Sidebar" data-clicks="3" data-visitors="3"', false)
             ->assertSee('data-group="" data-clicks="2" data-visitors="1"', false)
             ->assertSee('data-link="https://agent.example.com/" data-clicks="2" data-visitors="2"', false)
-            ->assertSee('data-link="https://github.com/stso" data-clicks="1"', false)
+            ->assertSee('data-link="https://github.com/example" data-clicks="1"', false)
             ->assertSee('data-page="/en/projects" data-clicks="3" data-click-rate="100"', false)
             ->assertSee('data-page="/" data-clicks="2" data-click-rate="50"', false)
             ->assertSee('data-destination="agent.example.com" data-clicks="2"', false)
@@ -84,16 +84,16 @@ class ClicksReportTest extends TestCase
     {
         $this->seedSideProjects();
 
-        $this->get(self::URL.'?group='.urlencode('Side projects'))
+        $this->get(self::URL.'?group='.urlencode('Sidebar'))
             ->assertOk()
             ->assertSee('data-summary-clicks="3"', false)
             // 3 of the 3 visitors to /en/projects clicked.
             ->assertSee('data-summary-click-rate="100"', false)
-            ->assertSee('<span aria-current="page" data-crumb-group>Side projects</span>', false)
+            ->assertSee('<span aria-current="page" data-crumb-group>Sidebar</span>', false)
             ->assertDontSee('data-table="groups"', false)
             ->assertSee('data-link="https://agent.example.com/"', false)
             ->assertSee('data-link="/en/assistant"', false)
-            ->assertDontSee('data-link="https://github.com/stso"', false);
+            ->assertDontSee('data-link="https://github.com/example"', false);
     }
 
     public function test_an_empty_group_shows_the_ungrouped_clicks(): void
@@ -103,8 +103,8 @@ class ClicksReportTest extends TestCase
         $this->get(self::URL.'?group=')
             ->assertOk()
             ->assertSee('data-summary-clicks="2"', false)
-            ->assertSee('data-link="https://github.com/stso"', false)
-            ->assertSee('data-link="mailto:hello@stso.test"', false)
+            ->assertSee('data-link="https://github.com/example"', false)
+            ->assertSee('data-link="mailto:hello@site.test"', false)
             ->assertDontSee('data-link="https://agent.example.com/"', false);
     }
 
@@ -112,10 +112,10 @@ class ClicksReportTest extends TestCase
     {
         $this->seedSideProjects();
 
-        $this->get(self::URL.'?group='.urlencode('Side projects').'&link='.urlencode('https://agent.example.com/'))
+        $this->get(self::URL.'?group='.urlencode('Sidebar').'&link='.urlencode('https://agent.example.com/'))
             ->assertOk()
             ->assertSee('data-summary-clicks="2"', false)
-            ->assertSee('data-crumb-link>AI Agent</span>', false)
+            ->assertSee('data-crumb-link>Demo app</span>', false)
             ->assertSee('https://agent.example.com/ ↗')
             ->assertDontSee('data-table="links"', false)
             ->assertDontSee('data-panel="destinations"', false)
@@ -170,7 +170,7 @@ class ClicksReportTest extends TestCase
     }
 
     /**
-     * Five page visitors: three on /en/projects (all clicking a side project) and two on / (one clicking two other links).
+     * Five page visitors: three on /en/projects (all clicking a sidebar link) and two on / (one clicking two other links).
      */
     private function seedSideProjects(): void
     {
@@ -181,11 +181,11 @@ class ClicksReportTest extends TestCase
         PageView::factory()->create(['uri' => '/', 'visitor' => 'e']);
         PageView::factory()->create(['uri' => '/en/other', 'visitor' => 'f']);
 
-        $sideProject = ['group_name' => 'Side projects', 'uri' => '/en/projects'];
-        Click::factory()->outbound('https://agent.example.com/')->create([...$sideProject, 'label' => 'AI Agent', 'visitor' => 'a']);
-        Click::factory()->outbound('https://agent.example.com/')->create([...$sideProject, 'label' => 'AI Agent', 'visitor' => 'b']);
-        Click::factory()->create([...$sideProject, 'label' => 'Assistant', 'href' => '/en/assistant', 'visitor' => 'c']);
-        Click::factory()->outbound('https://github.com/stso')->create(['label' => 'GitHub', 'uri' => '/', 'visitor' => 'd']);
-        Click::factory()->create(['label' => 'Email us', 'href' => 'mailto:hello@stso.test', 'uri' => '/', 'visitor' => 'd']);
+        $sidebar = ['group_name' => 'Sidebar', 'uri' => '/en/projects'];
+        Click::factory()->outbound('https://agent.example.com/')->create([...$sidebar, 'label' => 'Demo app', 'visitor' => 'a']);
+        Click::factory()->outbound('https://agent.example.com/')->create([...$sidebar, 'label' => 'Demo app', 'visitor' => 'b']);
+        Click::factory()->create([...$sidebar, 'label' => 'Assistant', 'href' => '/en/assistant', 'visitor' => 'c']);
+        Click::factory()->outbound('https://github.com/example')->create(['label' => 'GitHub', 'uri' => '/', 'visitor' => 'd']);
+        Click::factory()->create(['label' => 'Email us', 'href' => 'mailto:hello@site.test', 'uri' => '/', 'visitor' => 'd']);
     }
 }

@@ -73,7 +73,7 @@
             "share": 51
         },
         {
-            "group": "Side projects",
+            "group": "Sidebar",
             "clicks": 18,
             "visitors": 15,
             "links": 10,
@@ -136,7 +136,7 @@
             "label": "Button 0",
             "href": null,
             "target_host": null,
-            "group": "Side projects",
+            "group": "Sidebar",
             "clicks": 4,
             "visitors": 4,
             "share": 67
@@ -156,7 +156,7 @@
             "label": "Link 2 (new)",
             "href": "https://site2.example/x",
             "target_host": "site2.example",
-            "group": "Side projects",
+            "group": "Sidebar",
             "clicks": 4,
             "visitors": 4,
             "share": 67
@@ -286,7 +286,7 @@
             "label": "Link 11 (new)",
             "href": "/page-11",
             "target_host": null,
-            "group": "Side projects",
+            "group": "Sidebar",
             "clicks": 2,
             "visitors": 2,
             "share": 33
@@ -326,7 +326,7 @@
             "label": "Link 9 (new)",
             "href": "/page-9",
             "target_host": null,
-            "group": "Side projects",
+            "group": "Sidebar",
             "clicks": 2,
             "visitors": 2,
             "share": 33
