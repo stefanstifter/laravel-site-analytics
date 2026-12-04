@@ -19,6 +19,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 - `SiteAnalytics::event()`, `search()` and `click()` record nothing when called from a console command or queue job, where there is no visitor. Before, all such events counted for one phantom visitor.
 - The prune lottery deletes expired rows after the response is sent, not during the visitor's request.
 - `site-analytics:prune` and "Prune now" report page views too.
+- `composer.json` requires `ext-zlib`, which unpacking the country database has always needed.
 - The country database download is streamed to disk instead of held in memory, with a 10 second connect timeout. The automatic update never throws, and no longer reports an error when another update is already running.
 - `POST /site-analytics/clicks` no longer runs in the `web` group. It reads an existing session but starts none, so a click by a visitor without a session costs no session write and sets no cookie; such clicks have no `session` hash. Middleware you added to the `web` group no longer runs for this route.
 - `POST /site-analytics/clicks` answers 403 to beacons a browser sends from another site (`Sec-Fetch-Site` other than `same-origin`, or a foreign `Origin`).
