@@ -23,6 +23,7 @@ use Stifter\SiteAnalytics\Http\Controllers\RecordClickController;
 use Stifter\SiteAnalytics\Http\Middleware\RecordAgentRequest;
 use Stifter\SiteAnalytics\Http\Middleware\RecordPageView;
 use Stifter\SiteAnalytics\Http\Middleware\UseExistingSession;
+use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
 
 class SiteAnalyticsServiceProvider extends ServiceProvider
 {
@@ -62,6 +63,8 @@ class SiteAnalyticsServiceProvider extends ServiceProvider
 
         $this->app->singleton(CountryDatabase::class);
         $this->app->singleton(AgentRecorder::class);
+        // One instance, so a request that records several things (page view, search, click) reads the day's salt from the cache once.
+        $this->app->singleton(VisitorIdentifier::class);
     }
 
     public function boot(): void
