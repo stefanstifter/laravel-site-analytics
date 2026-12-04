@@ -14,7 +14,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 
 ### Changed
 
-- One IP address can add at most 120 agent request rows per minute (`agents.max_per_minute`, `null` for no limit), so a flood of requests for `.md` paths or `llms.txt` cannot fill the table. Behind a proxy without TrustProxies the limit applies to the whole site. Counting costs one cache increment per recorded request.
+- One IP address can add at most 120 agent request rows per minute (`agents.max_per_minute`, `null` for no limit), so a flood of requests for `.md` paths or `llms.txt` cannot fill the table. Behind a proxy without TrustProxies the limit applies to the whole site. Counting keeps one cache entry per IP address and costs one cache write per recorded request.
 - Page views are written after the response is sent, so they add no queries to the page.
 - The agent middleware decides what to record after the response is sent too, and resolves the logged-in user only for requests it would record.
 - `SiteAnalytics::event()`, `search()` and `click()` never throw into your code. A failing write is reported and the call returns `null`.

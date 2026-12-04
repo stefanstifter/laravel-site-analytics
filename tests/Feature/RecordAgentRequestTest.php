@@ -446,11 +446,33 @@ class RecordAgentRequestTest extends TestCase
         });
         $this->get('/llms.txt')->assertOk();
 
-        $this->assertSame(['select', 'update'], $counting);
+        $this->assertSame(['select', 'select', 'update'], $counting);
 
         $this->get('/llms.txt')->assertOk();
         $this->get('/llms.txt')->assertOk();
         $this->assertSame(3, AgentRequest::query()->count());
+        $this->assertSame(1, DB::table('cache')->where('key', 'like', '%agent-requests%')->count());
+    }
+
+    public function test_the_limit_keeps_one_cache_entry_per_ip_address_however_long_it_sends_requests(): void
+    {
+        Schema::create('cache', function (Blueprint $table): void {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->integer('expiration');
+        });
+        config(['cache.default' => 'database', 'site-analytics.agents.max_per_minute' => 2]);
+        $this->travelTo('2026-12-04 10:00:20');
+
+        foreach (range(1, 5) as $minute) {
+            foreach (range(1, 3) as $i) {
+                $this->get('/llms.txt')->assertOk();
+            }
+
+            $this->assertSame($minute * 2, AgentRequest::query()->count());
+            $this->travel(61)->seconds();
+        }
+
         $this->assertSame(1, DB::table('cache')->where('key', 'like', '%agent-requests%')->count());
     }
 
