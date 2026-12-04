@@ -101,11 +101,10 @@ final class AgentRecorder
             return;
         }
 
-        if ($this->pending === []) {
-            app()->terminating(fn () => $this->storePending());
-        }
-
+        // Registered for every request: under Octane this object outlives the application the callback belongs to,
+        // so a queue left over from a request whose callback never ran must not keep later ones from being written.
         $this->pending[] = [$request, $response];
+        app()->terminating(fn () => $this->storePending());
     }
 
     /**

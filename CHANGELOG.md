@@ -39,6 +39,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 - Rolling back the migrations keeps a `page_views` table that holds rows. The first migration leaves an existing table alone, so its rollback could drop a table the package did not create.
 - The Searches report compares the result count as a number on PostgreSQL, which rejected the text-to-number comparison.
 - Entries with the same count in the report lists have a fixed order: in the Overview by page views and then by name, click groups, links and agents by name. Before, the database decided, and which campaigns made the top ten could change between two page loads.
+- Under Octane, an agent request whose write after the response never ran no longer keeps later agent requests from being recorded.
 - Requests without a user agent count as bots ("Unknown bot"), not as visitors on a desktop.
 - A country database replaced by an update in another worker, e.g. under Octane, is opened anew instead of read from the old file until the worker restarts.
 - A database that is down while an agent request is written is reported, once per five minutes, instead of being taken for a missing table and swallowed. The pause after a failed write is kept in the cache, so it also holds under PHP-FPM.

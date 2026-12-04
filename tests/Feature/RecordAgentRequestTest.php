@@ -204,6 +204,17 @@ class RecordAgentRequestTest extends TestCase
         $this->assertSame(str_repeat('o', 50), $agentRequest->operator);
     }
 
+    public function test_a_request_whose_write_never_ran_does_not_stop_later_ones_from_being_written(): void
+    {
+        $request = Request::create('/llms.txt', server: ['HTTP_USER_AGENT' => self::CLAUDE_CODE]);
+        app(AgentRecorder::class)->recordAfterResponse($request, response('# Site', 200, ['Content-Type' => 'text/plain']));
+        (fn () => $this->terminatingCallbacks = [])->call($this->app);
+
+        $this->withHeader('User-Agent', self::CLAUDE_CODE)->get('/llms.txt')->assertOk();
+
+        $this->assertSame(2, AgentRequest::query()->count());
+    }
+
     public function test_it_records_head_but_not_post_requests(): void
     {
         $this->call('HEAD', '/llms.txt')->assertOk();
