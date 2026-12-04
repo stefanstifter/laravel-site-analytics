@@ -1,11 +1,11 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Unit;
+namespace StefanStifter\SiteAnalytics\Tests\Unit;
 
 use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Stifter\SiteAnalytics\Detection\UserAgent;
+use StefanStifter\SiteAnalytics\Detection\UserAgent;
 
 class UserAgentTest extends TestCase
 {

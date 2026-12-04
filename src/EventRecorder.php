@@ -1,6 +1,6 @@
 <?php
 
-namespace Stifter\SiteAnalytics;
+namespace StefanStifter\SiteAnalytics;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
@@ -8,12 +8,12 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Stifter\SiteAnalytics\Detection\UserAgent;
-use Stifter\SiteAnalytics\Models\AnalyticsEvent;
-use Stifter\SiteAnalytics\Models\Click;
-use Stifter\SiteAnalytics\Session\SessionHash;
-use Stifter\SiteAnalytics\Support\PruneLottery;
-use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use StefanStifter\SiteAnalytics\Detection\UserAgent;
+use StefanStifter\SiteAnalytics\Models\AnalyticsEvent;
+use StefanStifter\SiteAnalytics\Models\Click;
+use StefanStifter\SiteAnalytics\Session\SessionHash;
+use StefanStifter\SiteAnalytics\Support\PruneLottery;
+use StefanStifter\SiteAnalytics\Visitor\VisitorIdentifier;
 use Throwable;
 
 /**

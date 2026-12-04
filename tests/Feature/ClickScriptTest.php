@@ -1,11 +1,11 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Blade;
 use Orchestra\Testbench\Attributes\DefineEnvironment;
-use Stifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
 
 class ClickScriptTest extends TestCase
 {

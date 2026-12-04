@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics;
+namespace StefanStifter\SiteAnalytics;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -10,12 +10,12 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Stifter\SiteAnalytics\Detection\Agent;
-use Stifter\SiteAnalytics\Detection\UserAgent;
-use Stifter\SiteAnalytics\Models\AgentRequest;
-use Stifter\SiteAnalytics\Support\Page;
-use Stifter\SiteAnalytics\Support\PruneLottery;
-use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use StefanStifter\SiteAnalytics\Detection\Agent;
+use StefanStifter\SiteAnalytics\Detection\UserAgent;
+use StefanStifter\SiteAnalytics\Models\AgentRequest;
+use StefanStifter\SiteAnalytics\Support\Page;
+use StefanStifter\SiteAnalytics\Support\PruneLottery;
+use StefanStifter\SiteAnalytics\Visitor\VisitorIdentifier;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 

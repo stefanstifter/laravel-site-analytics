@@ -1,6 +1,6 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
@@ -15,13 +15,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
-use Stifter\SiteAnalytics\AgentRecorder;
-use Stifter\SiteAnalytics\Detection\UserAgent;
-use Stifter\SiteAnalytics\Http\Middleware\RecordAgentRequest;
-use Stifter\SiteAnalytics\Models\AgentRequest;
-use Stifter\SiteAnalytics\Models\PageView;
-use Stifter\SiteAnalytics\Tests\TestCase;
-use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use StefanStifter\SiteAnalytics\AgentRecorder;
+use StefanStifter\SiteAnalytics\Detection\UserAgent;
+use StefanStifter\SiteAnalytics\Http\Middleware\RecordAgentRequest;
+use StefanStifter\SiteAnalytics\Models\AgentRequest;
+use StefanStifter\SiteAnalytics\Models\PageView;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\Visitor\VisitorIdentifier;
 
 class RecordAgentRequestTest extends TestCase
 {

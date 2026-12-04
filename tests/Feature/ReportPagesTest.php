@@ -1,6 +1,6 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Auth\User;
@@ -8,9 +8,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
-use Stifter\SiteAnalytics\Models\AnalyticsEvent;
-use Stifter\SiteAnalytics\Models\PageView;
-use Stifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\Models\AnalyticsEvent;
+use StefanStifter\SiteAnalytics\Models\PageView;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
 
 class ReportPagesTest extends TestCase
 {

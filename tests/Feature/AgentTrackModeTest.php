@@ -1,14 +1,14 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\Attributes\DefineEnvironment;
-use Stifter\SiteAnalytics\Http\Middleware\RecordAgentRequest;
-use Stifter\SiteAnalytics\Models\AgentRequest;
-use Stifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\Http\Middleware\RecordAgentRequest;
+use StefanStifter\SiteAnalytics\Models\AgentRequest;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
 
 class AgentTrackModeTest extends TestCase
 {

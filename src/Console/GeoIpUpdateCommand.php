@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Console;
+namespace StefanStifter\SiteAnalytics\Console;
 
 use Illuminate\Console\Command;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabaseUpdateFailed;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabaseUpdater;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabase;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabaseUpdateFailed;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabaseUpdater;
 
 /**
  * Downloads the latest country database. Run it monthly, or click "Update now" on the System page.

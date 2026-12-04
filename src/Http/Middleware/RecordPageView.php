@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Http\Middleware;
+namespace StefanStifter\SiteAnalytics\Http\Middleware;
 
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
-use Stifter\SiteAnalytics\Detection\UserAgent;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabaseUpdater;
-use Stifter\SiteAnalytics\Models\PageView;
-use Stifter\SiteAnalytics\Session\SessionHash;
-use Stifter\SiteAnalytics\Support\Host;
-use Stifter\SiteAnalytics\Support\Page;
-use Stifter\SiteAnalytics\Support\PruneLottery;
-use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use StefanStifter\SiteAnalytics\Detection\UserAgent;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabase;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabaseUpdater;
+use StefanStifter\SiteAnalytics\Models\PageView;
+use StefanStifter\SiteAnalytics\Session\SessionHash;
+use StefanStifter\SiteAnalytics\Support\Host;
+use StefanStifter\SiteAnalytics\Support\Page;
+use StefanStifter\SiteAnalytics\Support\PruneLottery;
+use StefanStifter\SiteAnalytics\Visitor\VisitorIdentifier;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 

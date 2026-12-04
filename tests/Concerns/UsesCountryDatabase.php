@@ -1,9 +1,9 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Concerns;
+namespace StefanStifter\SiteAnalytics\Tests\Concerns;
 
 use Illuminate\Support\Facades\File;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabase;
 
 /**
  * Points the country database at an empty temporary directory. The fixture is MaxMind's GeoIP2-Country-Test.mmdb

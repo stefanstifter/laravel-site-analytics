@@ -1,11 +1,11 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Models;
+namespace StefanStifter\SiteAnalytics\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
-use Stifter\SiteAnalytics\Database\Factories\AnalyticsEventFactory;
+use StefanStifter\SiteAnalytics\Database\Factories\AnalyticsEventFactory;
 
 /**
  * Something a visitor did besides viewing a page, e.g. an outbound click or a search, optionally about a subject model.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Support;
+namespace StefanStifter\SiteAnalytics\Support;
 
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;

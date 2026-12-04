@@ -1,6 +1,6 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\Attributes\DefineEnvironment;
-use Stifter\SiteAnalytics\Models\AgentRequest;
-use Stifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\Models\AgentRequest;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
 
 class AgentsReportTest extends TestCase
 {

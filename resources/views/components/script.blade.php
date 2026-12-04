@@ -7,7 +7,7 @@
 @php
     $render = config('site-analytics.enabled')
         && config('site-analytics.clicks.enabled', true)
-        && Route::has(\Stifter\SiteAnalytics\SiteAnalyticsServiceProvider::CLICK_ROUTE)
+        && Route::has(\StefanStifter\SiteAnalytics\SiteAnalyticsServiceProvider::CLICK_ROUTE)
         && ! (config('site-analytics.ignore_authenticated') && \Illuminate\Support\Facades\Auth::check());
     $nonce = null;
 
@@ -25,7 +25,7 @@
     if (window.siteAnalyticsClicks) return;
     window.siteAnalyticsClicks = true;
 
-    const endpoint = @js(route(\Stifter\SiteAnalytics\SiteAnalyticsServiceProvider::CLICK_ROUTE, [], false));
+    const endpoint = @js(route(\StefanStifter\SiteAnalytics\SiteAnalyticsServiceProvider::CLICK_ROUTE, [], false));
     const outbound = @js((bool) config('site-analytics.clicks.outbound', true));
     const hidden = '.sr-only, .visually-hidden, [aria-hidden="true"], svg, script, style, template';
     const clean = (text, length = 150) => (text || '').replace(/\s+/g, ' ').trim().slice(0, length);

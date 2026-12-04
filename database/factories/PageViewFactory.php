@@ -1,9 +1,9 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Database\Factories;
+namespace StefanStifter\SiteAnalytics\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Stifter\SiteAnalytics\Models\PageView;
+use StefanStifter\SiteAnalytics\Models\PageView;
 
 /**
  * @extends Factory<PageView>

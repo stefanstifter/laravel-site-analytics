@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Session;
+namespace StefanStifter\SiteAnalytics\Session;
 
 use Illuminate\Http\Request;
 

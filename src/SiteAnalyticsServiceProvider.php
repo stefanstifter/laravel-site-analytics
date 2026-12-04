@@ -1,6 +1,6 @@
 <?php
 
-namespace Stifter\SiteAnalytics;
+namespace StefanStifter\SiteAnalytics;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Access\Gate;
@@ -14,15 +14,15 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
-use Stifter\SiteAnalytics\Console\GeoIpUpdateCommand;
-use Stifter\SiteAnalytics\Console\InstallCommand;
-use Stifter\SiteAnalytics\Console\PruneCommand;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
-use Stifter\SiteAnalytics\Http\Controllers\RecordClickController;
-use Stifter\SiteAnalytics\Http\Middleware\RecordAgentRequest;
-use Stifter\SiteAnalytics\Http\Middleware\RecordPageView;
-use Stifter\SiteAnalytics\Http\Middleware\UseExistingSession;
-use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use StefanStifter\SiteAnalytics\Console\GeoIpUpdateCommand;
+use StefanStifter\SiteAnalytics\Console\InstallCommand;
+use StefanStifter\SiteAnalytics\Console\PruneCommand;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabase;
+use StefanStifter\SiteAnalytics\Http\Controllers\RecordClickController;
+use StefanStifter\SiteAnalytics\Http\Middleware\RecordAgentRequest;
+use StefanStifter\SiteAnalytics\Http\Middleware\RecordPageView;
+use StefanStifter\SiteAnalytics\Http\Middleware\UseExistingSession;
+use StefanStifter\SiteAnalytics\Visitor\VisitorIdentifier;
 
 class SiteAnalyticsServiceProvider extends ServiceProvider
 {

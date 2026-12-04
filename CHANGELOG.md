@@ -4,6 +4,11 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 
 ## Unreleased
 
+### Upgrading
+
+- The PHP namespace is now `StefanStifter\SiteAnalytics`, matching the Composer package `stefanstifter/site-analytics`. In your app, replace `Stifter\SiteAnalytics\` with `StefanStifter\SiteAnalytics\` wherever it is written out: `use` lines for the facade, models, `AnalyticsPeriod` or other classes, and middleware or provider class names in `bootstrap/` or `config/`. One search for `Stifter\SiteAnalytics` in `app`, `bootstrap`, `config`, `database`, `routes`, `resources` and `tests` finds them all. Nothing else changes: the `SiteAnalytics` facade alias, the `site-analytics` and `site-analytics.agents` middleware, the `<x-site-analytics::…>` components, the config file, the routes and the tables keep their names.
+- Run `php artisan migrate` for the two new migrations below.
+
 ### Added
 
 - `page_views.retention_days` to delete old page views with `site-analytics:prune`, "Prune now" and the prune lottery. `null`, the default, keeps them as before.

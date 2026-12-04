@@ -1,17 +1,17 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
-use Stifter\SiteAnalytics\Models\AgentRequest;
-use Stifter\SiteAnalytics\Models\AnalyticsEvent;
-use Stifter\SiteAnalytics\Models\Click;
-use Stifter\SiteAnalytics\Models\PageView;
-use Stifter\SiteAnalytics\Tests\Concerns\UsesCountryDatabase;
-use Stifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabase;
+use StefanStifter\SiteAnalytics\Models\AgentRequest;
+use StefanStifter\SiteAnalytics\Models\AnalyticsEvent;
+use StefanStifter\SiteAnalytics\Models\Click;
+use StefanStifter\SiteAnalytics\Models\PageView;
+use StefanStifter\SiteAnalytics\Tests\Concerns\UsesCountryDatabase;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
 
 class CommandsTest extends TestCase
 {

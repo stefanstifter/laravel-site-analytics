@@ -1,9 +1,9 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests;
+namespace StefanStifter\SiteAnalytics\Tests;
 
 use Orchestra\Testbench\TestCase as Orchestra;
-use Stifter\SiteAnalytics\SiteAnalyticsServiceProvider;
+use StefanStifter\SiteAnalytics\SiteAnalyticsServiceProvider;
 
 abstract class TestCase extends Orchestra
 {

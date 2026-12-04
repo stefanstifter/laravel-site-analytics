@@ -2,12 +2,12 @@
 
 use Illuminate\Routing\RedirectController;
 use Illuminate\Support\Facades\Route;
-use Stifter\SiteAnalytics\Http\Controllers\AgentsController;
-use Stifter\SiteAnalytics\Http\Controllers\ClicksController;
-use Stifter\SiteAnalytics\Http\Controllers\OverviewController;
-use Stifter\SiteAnalytics\Http\Controllers\SearchesController;
-use Stifter\SiteAnalytics\Http\Controllers\SystemController;
-use Stifter\SiteAnalytics\SiteAnalyticsServiceProvider;
+use StefanStifter\SiteAnalytics\Http\Controllers\AgentsController;
+use StefanStifter\SiteAnalytics\Http\Controllers\ClicksController;
+use StefanStifter\SiteAnalytics\Http\Controllers\OverviewController;
+use StefanStifter\SiteAnalytics\Http\Controllers\SearchesController;
+use StefanStifter\SiteAnalytics\Http\Controllers\SystemController;
+use StefanStifter\SiteAnalytics\SiteAnalyticsServiceProvider;
 
 Route::get('/', OverviewController::class)->name('overview');
 Route::get('searches', SearchesController::class)->name('searches');

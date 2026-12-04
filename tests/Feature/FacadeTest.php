@@ -1,14 +1,14 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Stifter\SiteAnalytics\Facades\SiteAnalytics;
-use Stifter\SiteAnalytics\Models\AnalyticsEvent;
-use Stifter\SiteAnalytics\Models\Click;
-use Stifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\Facades\SiteAnalytics;
+use StefanStifter\SiteAnalytics\Models\AnalyticsEvent;
+use StefanStifter\SiteAnalytics\Models\Click;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
 
 class FacadeTest extends TestCase
 {

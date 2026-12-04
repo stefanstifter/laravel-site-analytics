@@ -1,6 +1,6 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
@@ -14,11 +14,11 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Stifter\SiteAnalytics\Http\Middleware\RecordPageView;
-use Stifter\SiteAnalytics\Models\PageView;
-use Stifter\SiteAnalytics\Tests\Concerns\UsesCountryDatabase;
-use Stifter\SiteAnalytics\Tests\TestCase;
-use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use StefanStifter\SiteAnalytics\Http\Middleware\RecordPageView;
+use StefanStifter\SiteAnalytics\Models\PageView;
+use StefanStifter\SiteAnalytics\Tests\Concerns\UsesCountryDatabase;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\Visitor\VisitorIdentifier;
 
 class RecordPageViewTest extends TestCase
 {

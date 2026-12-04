@@ -51,7 +51,7 @@ Either way, only successful HTML responses to GET requests count. Redirects, err
 Record events:
 
 ```php
-use Stifter\SiteAnalytics\Facades\SiteAnalytics;
+use StefanStifter\SiteAnalytics\Facades\SiteAnalytics;
 
 SiteAnalytics::event('outbound_click', $model, ['url' => $url]);
 SiteAnalytics::search('listing', $term, $filters, $resultCount);

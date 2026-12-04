@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Reports;
+namespace StefanStifter\SiteAnalytics\Reports;
 
 use Carbon\CarbonImmutable;
 use Closure;

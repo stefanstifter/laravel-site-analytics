@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Http\Controllers;
+namespace StefanStifter\SiteAnalytics\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
-use Stifter\SiteAnalytics\ClickRecorder;
-use Stifter\SiteAnalytics\Support\Host;
+use StefanStifter\SiteAnalytics\ClickRecorder;
+use StefanStifter\SiteAnalytics\Support\Host;
 
 /**
  * Receives the clicks sent by <x-site-analytics::script />. Answers 204 whether or not the click was recorded,

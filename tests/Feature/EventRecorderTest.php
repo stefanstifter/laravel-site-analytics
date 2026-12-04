@@ -1,6 +1,6 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\QueryException;
@@ -11,10 +11,10 @@ use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Store;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Stifter\SiteAnalytics\ClickRecorder;
-use Stifter\SiteAnalytics\EventRecorder;
-use Stifter\SiteAnalytics\Models\AnalyticsEvent;
-use Stifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\ClickRecorder;
+use StefanStifter\SiteAnalytics\EventRecorder;
+use StefanStifter\SiteAnalytics\Models\AnalyticsEvent;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
 
 class EventRecorderTest extends TestCase
 {

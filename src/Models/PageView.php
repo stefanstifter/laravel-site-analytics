@@ -1,11 +1,11 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Models;
+namespace StefanStifter\SiteAnalytics\Models;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Stifter\SiteAnalytics\Database\Factories\PageViewFactory;
+use StefanStifter\SiteAnalytics\Database\Factories\PageViewFactory;
 
 /**
  * One recorded page view. The legacy "country" column holds names recorded before 0.4 and is no longer filled.

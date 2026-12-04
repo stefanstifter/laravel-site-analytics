@@ -1,15 +1,15 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Http\Controllers;
+namespace StefanStifter\SiteAnalytics\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Stifter\SiteAnalytics\Models\AnalyticsEvent;
-use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
-use Stifter\SiteAnalytics\Reports\ReportCache;
+use StefanStifter\SiteAnalytics\Models\AnalyticsEvent;
+use StefanStifter\SiteAnalytics\Reports\AnalyticsPeriod;
+use StefanStifter\SiteAnalytics\Reports\ReportCache;
 
 class SearchesController
 {

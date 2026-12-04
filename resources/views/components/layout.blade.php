@@ -24,9 +24,9 @@
 
             @if($period)
                 <nav class="sa-periods" aria-label="{{ __('Period') }}" data-period-picker>
-                    @foreach(\Stifter\SiteAnalytics\Reports\AnalyticsPeriod::options() as $periodValue => $periodLabel)
+                    @foreach(\StefanStifter\SiteAnalytics\Reports\AnalyticsPeriod::options() as $periodValue => $periodLabel)
                         <a
-                            href="{{ request()->fullUrlWithQuery(['period' => $periodValue, \Stifter\SiteAnalytics\Reports\ReportCache::FRESH => null]) }}"
+                            href="{{ request()->fullUrlWithQuery(['period' => $periodValue, \StefanStifter\SiteAnalytics\Reports\ReportCache::FRESH => null]) }}"
                             class="sa-period"
                             wire:navigate
                             @if($period === $periodValue) aria-current="true" @endif
@@ -65,10 +65,10 @@
             <p class="sa-description">{{ $description }}</p>
         @endif
 
-        @if($builtAt = request()->attributes->get(\Stifter\SiteAnalytics\Reports\ReportCache::BUILT_AT))
+        @if($builtAt = request()->attributes->get(\StefanStifter\SiteAnalytics\Reports\ReportCache::BUILT_AT))
             <p class="sa-built-at" data-report-built-at="{{ $builtAt->toIso8601String() }}">
                 {{ __('Numbers from :time.', ['time' => $builtAt->isToday() ? $builtAt->format('H:i') : $builtAt->locale(app()->getLocale())->translatedFormat(__('M j, Y').' H:i')]) }}
-                <a href="{{ request()->fullUrlWithQuery([\Stifter\SiteAnalytics\Reports\ReportCache::FRESH => 1]) }}" rel="nofollow">{{ __('Refresh') }}</a>
+                <a href="{{ request()->fullUrlWithQuery([\StefanStifter\SiteAnalytics\Reports\ReportCache::FRESH => 1]) }}" rel="nofollow">{{ __('Refresh') }}</a>
             </p>
         @endif
 

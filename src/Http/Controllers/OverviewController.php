@@ -1,22 +1,22 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Http\Controllers;
+namespace StefanStifter\SiteAnalytics\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
-use Stifter\SiteAnalytics\GeoIp\Country;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
-use Stifter\SiteAnalytics\Models\AnalyticsEvent;
-use Stifter\SiteAnalytics\Models\Click;
-use Stifter\SiteAnalytics\Models\PageView;
-use Stifter\SiteAnalytics\Reports\AiReferrers;
-use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
-use Stifter\SiteAnalytics\Reports\Bots;
-use Stifter\SiteAnalytics\Reports\DailyChart;
-use Stifter\SiteAnalytics\Reports\Ranking;
-use Stifter\SiteAnalytics\Reports\ReportCache;
+use StefanStifter\SiteAnalytics\GeoIp\Country;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabase;
+use StefanStifter\SiteAnalytics\Models\AnalyticsEvent;
+use StefanStifter\SiteAnalytics\Models\Click;
+use StefanStifter\SiteAnalytics\Models\PageView;
+use StefanStifter\SiteAnalytics\Reports\AiReferrers;
+use StefanStifter\SiteAnalytics\Reports\AnalyticsPeriod;
+use StefanStifter\SiteAnalytics\Reports\Bots;
+use StefanStifter\SiteAnalytics\Reports\DailyChart;
+use StefanStifter\SiteAnalytics\Reports\Ranking;
+use StefanStifter\SiteAnalytics\Reports\ReportCache;
 
 class OverviewController
 {

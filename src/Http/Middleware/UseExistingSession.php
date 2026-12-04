@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Http\Middleware;
+namespace StefanStifter\SiteAnalytics\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;

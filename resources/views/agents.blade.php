@@ -1,7 +1,7 @@
 @php
     $agentsRoute = config('site-analytics.routes.name').'agents';
     $agentsUrl = fn (array $filters = []): string => route($agentsRoute, ['period' => $period, ...$filters]);
-    $agentLabel = fn (string $key): string => $key === \Stifter\SiteAnalytics\Http\Controllers\AgentsController::UNIDENTIFIED_AGENT ? __('Browser-like clients') : $key;
+    $agentLabel = fn (string $key): string => $key === \StefanStifter\SiteAnalytics\Http\Controllers\AgentsController::UNIDENTIFIED_AGENT ? __('Browser-like clients') : $key;
 @endphp
 
 <x-site-analytics::layout :title="__('Agents')" :period="$period" :description="__('Which bots and AI agents fetch robots.txt, llms.txt, sitemaps, Markdown and pages, and what they look for that does not exist.')">
@@ -9,7 +9,7 @@
         <nav class="sa-crumbs" aria-label="{{ __('Filter') }}" data-agents-filter>
             <a href="{{ $agentsUrl() }}" wire:navigate>{{ __('All agents') }}</a>
             <span aria-hidden="true">›</span>
-            <span aria-current="page" data-crumb-agent>{{ $agent !== null ? $agentLabel($agent) : ($category === 'unknown' ? __('Unidentified (browser-like)') : \Stifter\SiteAnalytics\Detection\Agent::categoryLabel($category)) }}</span>
+            <span aria-current="page" data-crumb-agent>{{ $agent !== null ? $agentLabel($agent) : ($category === 'unknown' ? __('Unidentified (browser-like)') : \StefanStifter\SiteAnalytics\Detection\Agent::categoryLabel($category)) }}</span>
         </nav>
     @endif
 

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Console;
+namespace StefanStifter\SiteAnalytics\Console;
 
 use Illuminate\Console\Command;
-use Stifter\SiteAnalytics\AgentRecorder;
-use Stifter\SiteAnalytics\ClickRecorder;
-use Stifter\SiteAnalytics\EventRecorder;
-use Stifter\SiteAnalytics\Models\PageView;
+use StefanStifter\SiteAnalytics\AgentRecorder;
+use StefanStifter\SiteAnalytics\ClickRecorder;
+use StefanStifter\SiteAnalytics\EventRecorder;
+use StefanStifter\SiteAnalytics\Models\PageView;
 
 /**
  * Deletes events, clicks, agent requests and page views older than their configured retention. Schedule it daily and set prune_lottery to [0, 1] to stop pruning during requests.

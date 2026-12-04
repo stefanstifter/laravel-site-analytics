@@ -1,12 +1,12 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Unit;
+namespace StefanStifter\SiteAnalytics\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use Stifter\SiteAnalytics\Detection\Agent;
-use Stifter\SiteAnalytics\Detection\AgentCatalog;
-use Stifter\SiteAnalytics\Detection\UserAgent;
-use Stifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\Detection\Agent;
+use StefanStifter\SiteAnalytics\Detection\AgentCatalog;
+use StefanStifter\SiteAnalytics\Detection\UserAgent;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
 
 class AgentCatalogTest extends TestCase
 {

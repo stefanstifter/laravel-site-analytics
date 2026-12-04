@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Support;
+namespace StefanStifter\SiteAnalytics\Support;
 
 use Closure;
 use Throwable;

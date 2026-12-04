@@ -24,22 +24,22 @@
     },
     "autoload": {
         "psr-4": {
-            "Stifter\\SiteAnalytics\\": "src/",
-            "Stifter\\SiteAnalytics\\Database\\Factories\\": "database/factories/"
+            "StefanStifter\\SiteAnalytics\\": "src/",
+            "StefanStifter\\SiteAnalytics\\Database\\Factories\\": "database/factories/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Stifter\\SiteAnalytics\\Tests\\": "tests/"
+            "StefanStifter\\SiteAnalytics\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Stifter\\SiteAnalytics\\SiteAnalyticsServiceProvider"
+                "StefanStifter\\SiteAnalytics\\SiteAnalyticsServiceProvider"
             ],
             "aliases": {
-                "SiteAnalytics": "Stifter\\SiteAnalytics\\Facades\\SiteAnalytics"
+                "SiteAnalytics": "StefanStifter\\SiteAnalytics\\Facades\\SiteAnalytics"
             }
         }
     },

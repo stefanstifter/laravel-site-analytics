@@ -1,6 +1,6 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Orchestra\Testbench\Attributes\DefineEnvironment;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Stifter\SiteAnalytics\Facades\SiteAnalytics;
-use Stifter\SiteAnalytics\Models\Click;
-use Stifter\SiteAnalytics\SiteAnalyticsServiceProvider;
-use Stifter\SiteAnalytics\Tests\TestCase;
-use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use StefanStifter\SiteAnalytics\Facades\SiteAnalytics;
+use StefanStifter\SiteAnalytics\Models\Click;
+use StefanStifter\SiteAnalytics\SiteAnalyticsServiceProvider;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\Visitor\VisitorIdentifier;
 
 class RecordClickTest extends TestCase
 {

@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics;
+namespace StefanStifter\SiteAnalytics;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Stifter\SiteAnalytics\Detection\UserAgent;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
-use Stifter\SiteAnalytics\Models\Click;
-use Stifter\SiteAnalytics\Session\SessionHash;
-use Stifter\SiteAnalytics\Support\Host;
-use Stifter\SiteAnalytics\Support\PruneLottery;
-use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use StefanStifter\SiteAnalytics\Detection\UserAgent;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabase;
+use StefanStifter\SiteAnalytics\Models\Click;
+use StefanStifter\SiteAnalytics\Session\SessionHash;
+use StefanStifter\SiteAnalytics\Support\Host;
+use StefanStifter\SiteAnalytics\Support\PruneLottery;
+use StefanStifter\SiteAnalytics\Visitor\VisitorIdentifier;
 use Throwable;
 
 /**

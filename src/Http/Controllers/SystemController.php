@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Http\Controllers;
+namespace StefanStifter\SiteAnalytics\Http\Controllers;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
-use Stifter\SiteAnalytics\AgentRecorder;
-use Stifter\SiteAnalytics\ClickRecorder;
-use Stifter\SiteAnalytics\EventRecorder;
-use Stifter\SiteAnalytics\GeoIp\Country;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabaseUpdateFailed;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabaseUpdater;
-use Stifter\SiteAnalytics\Models\AgentRequest;
-use Stifter\SiteAnalytics\Models\AnalyticsEvent;
-use Stifter\SiteAnalytics\Models\Click;
-use Stifter\SiteAnalytics\Models\PageView;
-use Stifter\SiteAnalytics\SiteAnalyticsServiceProvider;
+use StefanStifter\SiteAnalytics\AgentRecorder;
+use StefanStifter\SiteAnalytics\ClickRecorder;
+use StefanStifter\SiteAnalytics\EventRecorder;
+use StefanStifter\SiteAnalytics\GeoIp\Country;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabase;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabaseUpdateFailed;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabaseUpdater;
+use StefanStifter\SiteAnalytics\Models\AgentRequest;
+use StefanStifter\SiteAnalytics\Models\AnalyticsEvent;
+use StefanStifter\SiteAnalytics\Models\Click;
+use StefanStifter\SiteAnalytics\Models\PageView;
+use StefanStifter\SiteAnalytics\SiteAnalyticsServiceProvider;
 
 /**
  * What the package records and how, the country database's state, and the admin actions behind them.

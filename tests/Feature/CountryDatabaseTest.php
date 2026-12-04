@@ -1,6 +1,6 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Carbon\CarbonImmutable;
 use GuzzleHttp\Promise\PromiseInterface;
@@ -10,10 +10,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
-use Stifter\SiteAnalytics\GeoIp\CountryDatabaseUpdater;
-use Stifter\SiteAnalytics\Tests\Concerns\UsesCountryDatabase;
-use Stifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabase;
+use StefanStifter\SiteAnalytics\GeoIp\CountryDatabaseUpdater;
+use StefanStifter\SiteAnalytics\Tests\Concerns\UsesCountryDatabase;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
 
 class CountryDatabaseTest extends TestCase
 {

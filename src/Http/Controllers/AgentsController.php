@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Http\Controllers;
+namespace StefanStifter\SiteAnalytics\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
-use Stifter\SiteAnalytics\AgentRecorder;
-use Stifter\SiteAnalytics\Detection\Agent;
-use Stifter\SiteAnalytics\Models\AgentRequest;
-use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
-use Stifter\SiteAnalytics\Reports\DailyChart;
-use Stifter\SiteAnalytics\Reports\Ranking;
-use Stifter\SiteAnalytics\Reports\ReportCache;
+use StefanStifter\SiteAnalytics\AgentRecorder;
+use StefanStifter\SiteAnalytics\Detection\Agent;
+use StefanStifter\SiteAnalytics\Models\AgentRequest;
+use StefanStifter\SiteAnalytics\Reports\AnalyticsPeriod;
+use StefanStifter\SiteAnalytics\Reports\DailyChart;
+use StefanStifter\SiteAnalytics\Reports\Ranking;
+use StefanStifter\SiteAnalytics\Reports\ReportCache;
 
 /**
  * Which bots and AI agents fetch the machine-readable files, Markdown and pages, and what they ask for that does not exist.

@@ -1,11 +1,11 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Models;
+namespace StefanStifter\SiteAnalytics\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Stifter\SiteAnalytics\Database\Factories\AgentRequestFactory;
+use StefanStifter\SiteAnalytics\Database\Factories\AgentRequestFactory;
 
 /**
  * One request for a machine-readable resource (robots.txt, llms.txt, a sitemap, a .well-known file), for Markdown,

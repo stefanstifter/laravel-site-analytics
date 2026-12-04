@@ -1,9 +1,9 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Support\Facades\Route;
-use Stifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
 
 class ReportRoutesDisabledTest extends TestCase
 {

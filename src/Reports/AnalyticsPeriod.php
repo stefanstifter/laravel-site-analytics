@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Reports;
+namespace StefanStifter\SiteAnalytics\Reports;
 
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Stifter\SiteAnalytics\Models\PageView;
+use StefanStifter\SiteAnalytics\Models\PageView;
 
 /**
  * The selectable reporting window for the admin analytics pages, ending today.

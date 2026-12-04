@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Visitor;
+namespace StefanStifter\SiteAnalytics\Visitor;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Cache\Repository;

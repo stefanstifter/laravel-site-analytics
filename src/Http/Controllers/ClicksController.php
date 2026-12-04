@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Http\Controllers;
+namespace StefanStifter\SiteAnalytics\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
-use Stifter\SiteAnalytics\Models\Click;
-use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
-use Stifter\SiteAnalytics\Reports\DailyChart;
-use Stifter\SiteAnalytics\Reports\Ranking;
-use Stifter\SiteAnalytics\Reports\ReportCache;
+use StefanStifter\SiteAnalytics\Models\Click;
+use StefanStifter\SiteAnalytics\Reports\AnalyticsPeriod;
+use StefanStifter\SiteAnalytics\Reports\DailyChart;
+use StefanStifter\SiteAnalytics\Reports\Ranking;
+use StefanStifter\SiteAnalytics\Reports\ReportCache;
 
 /**
  * Which tracked links and buttons visitors click: all clicks, one group (?group=…, empty for ungrouped) or one link (?link=…).

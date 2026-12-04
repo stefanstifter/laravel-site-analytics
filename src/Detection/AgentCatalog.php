@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Detection;
+namespace StefanStifter\SiteAnalytics\Detection;
 
 use Illuminate\Container\Container;
 use Jaybizzle\CrawlerDetect\CrawlerDetect;

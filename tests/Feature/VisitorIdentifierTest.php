@@ -1,6 +1,6 @@
 <?php
 
-namespace Stifter\SiteAnalytics\Tests\Feature;
+namespace StefanStifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Events\CacheHit;
@@ -11,10 +11,10 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
-use Stifter\SiteAnalytics\ClickRecorder;
-use Stifter\SiteAnalytics\EventRecorder;
-use Stifter\SiteAnalytics\Tests\TestCase;
-use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use StefanStifter\SiteAnalytics\ClickRecorder;
+use StefanStifter\SiteAnalytics\EventRecorder;
+use StefanStifter\SiteAnalytics\Tests\TestCase;
+use StefanStifter\SiteAnalytics\Visitor\VisitorIdentifier;
 
 class VisitorIdentifierTest extends TestCase
 {

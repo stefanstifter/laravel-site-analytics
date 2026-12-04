@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Reports;
+namespace StefanStifter\SiteAnalytics\Reports;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
-use Stifter\SiteAnalytics\Detection\Agent;
-use Stifter\SiteAnalytics\Detection\AgentCatalog;
-use Stifter\SiteAnalytics\Models\PageView;
+use StefanStifter\SiteAnalytics\Detection\Agent;
+use StefanStifter\SiteAnalytics\Detection\AgentCatalog;
+use StefanStifter\SiteAnalytics\Models\PageView;
 
 /**
  * Page views by bots and AI agents, per category and agent. They are recorded with device "robot" when ignore_robots is off,

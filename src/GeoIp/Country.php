@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\GeoIp;
+namespace StefanStifter\SiteAnalytics\GeoIp;
 
 use Locale;
 

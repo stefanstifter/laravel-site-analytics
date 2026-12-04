@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Console;
+namespace StefanStifter\SiteAnalytics\Console;
 
 use Illuminate\Console\Command;
 

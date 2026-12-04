@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stifter\SiteAnalytics\Detection;
+namespace StefanStifter\SiteAnalytics\Detection;
 
 /**
  * A bot or AI agent as it names itself in the user agent. Not verified: anyone can send any user agent.
