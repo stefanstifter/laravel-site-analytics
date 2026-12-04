@@ -4,6 +4,7 @@ namespace Stifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\QueryException;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -103,6 +104,21 @@ class WarmReportsCommandTest extends TestCase
         $this->artisan('site-analytics:warm-reports')->assertSuccessful();
         $this->artisan('site-analytics:warm-reports')->assertSuccessful();
         $this->assertCount(12, $this->cachedReports());
+    }
+
+    public function test_it_runs_with_the_database_cache_even_without_its_lock_table(): void
+    {
+        Schema::create('cache', function (Blueprint $table): void {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->integer('expiration');
+        });
+        config(['cache.default' => 'database']);
+
+        $this->artisan('site-analytics:warm-reports')->assertSuccessful();
+
+        $this->assertSame(12, DB::table('cache')->where('key', 'like', '%site-analytics:report:%')->count());
+        $this->get(self::URL)->assertOk()->assertSee('data-report-built-at', false);
     }
 
     public function test_it_does_nothing_when_the_report_cache_is_switched_off(): void

@@ -55,7 +55,15 @@ final class WarmReportsCommand extends Command
 
         $lock = $cache->getStore() instanceof LockProvider ? $cache->getStore()->lock(self::LOCK, self::LOCK_SECONDS) : null;
 
-        if ($lock !== null && ! $lock->get()) {
+        try {
+            $free = $lock === null || $lock->get();
+        } catch (Throwable) {
+            // A cache store whose locks do not work, e.g. the database store without its cache_locks table: run unguarded.
+            $lock = null;
+            $free = true;
+        }
+
+        if (! $free) {
             $this->components->info('Another run is still building the reports.');
 
             return self::SUCCESS;
@@ -64,7 +72,7 @@ final class WarmReportsCommand extends Command
         try {
             return $this->warm() ? self::SUCCESS : self::FAILURE;
         } finally {
-            $lock?->release();
+            rescue(fn () => $lock?->release());
         }
     }
 
