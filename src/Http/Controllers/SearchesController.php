@@ -16,6 +16,13 @@ class SearchesController
 
     private const COMBINATION_LIMIT = 15;
 
+    /**
+     * Labels already worked out for this page: the same few filter names and values come up in every set of filters.
+     *
+     * @var array<string, string>
+     */
+    private array $labels = [];
+
     public function __invoke(Request $request): View
     {
         $period = AnalyticsPeriod::fromRequest($request);
@@ -57,8 +64,8 @@ class SearchesController
                 'without_results' => $withoutResults,
                 'without_results_share' => $total > 0 ? (int) round($withoutResults / $total * 100) : null,
             ],
-            'topTerms' => $terms->sortBy([['searches', 'desc'], ['term', 'asc']])->take(self::TERM_LIMIT)->values(),
-            'termsWithoutResults' => $terms->where('without_results', '>', 0)->sortBy([['without_results', 'desc'], ['term', 'asc']])->take(self::TERM_LIMIT)->values(),
+            'topTerms' => $this->top($terms, 'searches'),
+            'termsWithoutResults' => $this->top($terms->where('without_results', '>', 0), 'without_results'),
             'filterUsage' => $filterUsage,
             'combinations' => $combinations,
             'termLimit' => self::TERM_LIMIT,
@@ -124,13 +131,32 @@ class SearchesController
             })
             ->sortByDesc('total');
 
-        $combinations = collect($combinationCounts)
-            ->map(fn (int $count, int|string $label): array => ['label' => (string) $label, 'searches' => $count])
-            ->sortBy([['searches', 'desc'], ['label', 'asc']])
-            ->take(self::COMBINATION_LIMIT)
-            ->values();
+        $combinations = [];
+
+        foreach ($combinationCounts as $label => $count) {
+            $combinations[] = ['label' => (string) $label, 'searches' => $count];
+        }
+
+        usort($combinations, fn (array $a, array $b): int => [$b['searches'], $a['label']] <=> [$a['searches'], $b['label']]);
+        $combinations = collect(array_slice($combinations, 0, self::COMBINATION_LIMIT));
 
         return [$filterUsage, $combinations];
+    }
+
+    /**
+     * The terms with the highest count, ties by term. Sorted with usort: a collection's sortBy with two keys takes
+     * most of a second for the terms of a year.
+     *
+     * @param  Collection<int, object>  $terms
+     * @return Collection<int, object>
+     */
+    private function top(Collection $terms, string $key): Collection
+    {
+        $terms = $terms->all();
+
+        usort($terms, fn (object $a, object $b): int => [$b->{$key}, $a->term] <=> [$a->{$key}, $b->term]);
+
+        return collect(array_slice($terms, 0, self::TERM_LIMIT));
     }
 
     /**
@@ -140,6 +166,6 @@ class SearchesController
     {
         $value = (string) $value;
 
-        return preg_match('/^[a-z0-9_-]+$/', $value) === 1 ? Str::headline($value) : $value;
+        return $this->labels[$value] ??= preg_match('/^[a-z0-9_-]+$/', $value) === 1 ? Str::headline($value) : $value;
     }
 }
