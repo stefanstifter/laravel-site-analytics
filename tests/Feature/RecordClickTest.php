@@ -59,7 +59,7 @@ class RecordClickTest extends TestCase
         $this->assertSame('/en/projects', $click->uri);
         $this->assertSame('phone', $click->device);
         $this->assertSame(64, strlen((string) $click->visitor));
-        $this->assertNotNull($click->session);
+        $this->assertNull($click->session);
         $this->assertNotNull($click->created_at);
     }
 
@@ -164,6 +164,24 @@ class RecordClickTest extends TestCase
         $this->assertSame(['One', 'Two', 'Three'], Click::query()->orderBy('id')->pluck('label')->all());
     }
 
+    public function test_a_click_by_a_visitor_without_a_session_starts_none_and_sets_no_cookie(): void
+    {
+        $response = $this->click(['label' => 'Link', 'page' => '/'])->assertNoContent();
+
+        $this->assertSame([], $response->headers->getCookies());
+        $this->assertFalse(request()->hasSession());
+        $this->assertNull(Click::query()->sole()->session);
+    }
+
+    public function test_a_click_by_a_visitor_with_a_session_is_recorded_with_its_hash(): void
+    {
+        $sessionId = str_repeat('a', 40);
+
+        $this->withCookie(config('session.cookie'), $sessionId)->click(['label' => 'Link', 'page' => '/'])->assertNoContent();
+
+        $this->assertSame(hash('sha256', $sessionId), Click::query()->sole()->session);
+    }
+
     public function test_it_needs_no_csrf_token(): void
     {
         $this->click(['label' => 'Link', 'page' => '/'])->assertNoContent();
@@ -171,7 +189,7 @@ class RecordClickTest extends TestCase
         $route = Route::getRoutes()->getByName(SiteAnalyticsServiceProvider::CLICK_ROUTE);
         $middleware = app('router')->resolveMiddleware($route->gatherMiddleware(), $route->excludedMiddleware());
 
-        $this->assertContains('Illuminate\Session\Middleware\StartSession', $middleware);
+        $this->assertNotContains('Illuminate\Session\Middleware\StartSession', $middleware);
         foreach ($middleware as $class) {
             $this->assertFalse(is_string($class) && class_exists($class) && (is_a($class, PreventRequestForgery::class, true) || is_a($class, ValidateCsrfToken::class, true)), $class.' checks CSRF tokens.');
         }

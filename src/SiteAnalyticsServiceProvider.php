@@ -6,9 +6,8 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Kernel as FoundationHttpKernel;
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
@@ -22,6 +21,7 @@ use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
 use Stifter\SiteAnalytics\Http\Controllers\RecordClickController;
 use Stifter\SiteAnalytics\Http\Middleware\RecordAgentRequest;
 use Stifter\SiteAnalytics\Http\Middleware\RecordPageView;
+use Stifter\SiteAnalytics\Http\Middleware\UseExistingSession;
 
 class SiteAnalyticsServiceProvider extends ServiceProvider
 {
@@ -113,8 +113,9 @@ class SiteAnalyticsServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the endpoint the browser script sends clicks to. It runs in the "web" group so sessions and logged-in users are known,
-     * but without CSRF protection: sendBeacon cannot send the token header, and cached pages would carry stale tokens.
+     * Register the endpoint the browser script sends clicks to. It reads an existing session, so logged-in users are known,
+     * but starts none: a click by a visitor without a session costs no session write and sets no cookie.
+     * There is no CSRF protection: sendBeacon cannot send the token header, and cached pages would carry stale tokens.
      * A click can only add one validated row, and each IP is limited to CLICKS_PER_MINUTE.
      */
     private function registerClickRoute(): void
@@ -126,8 +127,7 @@ class SiteAnalyticsServiceProvider extends ServiceProvider
         RateLimiter::for('site-analytics-clicks', fn (Request $request): Limit => Limit::perMinute(self::CLICKS_PER_MINUTE)->by((string) $request->ip()));
 
         Route::post('site-analytics/clicks', RecordClickController::class)
-            ->middleware(['web', 'throttle:site-analytics-clicks'])
-            ->withoutMiddleware(array_values(array_filter([PreventRequestForgery::class, ValidateCsrfToken::class], 'class_exists')))
+            ->middleware([EncryptCookies::class, UseExistingSession::class, 'throttle:site-analytics-clicks'])
             ->name(self::CLICK_ROUTE);
     }
 
