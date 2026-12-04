@@ -4,6 +4,7 @@ namespace Stifter\SiteAnalytics;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -28,12 +29,15 @@ class EventRecorder
 
     /**
      * Record an event for the current request, e.g. SiteAnalytics::event('outbound_click', $race, ['url' => $url]).
+     * Outside an HTTP request (console command, queue job) nothing is recorded, here and in search() and click().
      *
      * @param  array<string, mixed>  $properties
      */
     public function event(string $name, ?Model $subject = null, array $properties = []): ?AnalyticsEvent
     {
-        return $this->record($this->currentRequest(), $name, $subject, $properties);
+        $request = $this->currentRequest();
+
+        return $request === null ? null : $this->record($request, $name, $subject, $properties);
     }
 
     /**
@@ -43,7 +47,9 @@ class EventRecorder
      */
     public function search(string $context, string $term, array $filters = [], int $results = 0): ?AnalyticsEvent
     {
-        return $this->recordSearch($this->currentRequest(), $context, $term, $filters, $results);
+        $request = $this->currentRequest();
+
+        return $request === null ? null : $this->recordSearch($request, $context, $term, $filters, $results);
     }
 
     /**
@@ -51,7 +57,9 @@ class EventRecorder
      */
     public function click(string $label, ?string $group = null, ?string $href = null): ?Click
     {
-        return $this->container->make(ClickRecorder::class)->record($this->currentRequest(), $label, $group, $href);
+        $request = $this->currentRequest();
+
+        return $request === null ? null : $this->container->make(ClickRecorder::class)->record($request, $label, $group, $href);
     }
 
     /**
@@ -187,8 +195,16 @@ class EventRecorder
         return str_starts_with($term, $previousTerm) || str_starts_with($previousTerm, $term) ? $previous : null;
     }
 
-    private function currentRequest(): Request
+    /**
+     * The request being handled, or null in a console command or queue job: there is no visitor to record there,
+     * only Laravel's placeholder request.
+     */
+    private function currentRequest(): ?Request
     {
+        if ($this->container instanceof Application && $this->container->runningInConsole() && ! $this->container->runningUnitTests()) {
+            return null;
+        }
+
         return $this->container->make('request');
     }
 

@@ -15,6 +15,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 - Page views are written after the response is sent, so they add no queries to the page.
 - The agent middleware decides what to record after the response is sent too, and resolves the logged-in user only for requests it would record.
 - `SiteAnalytics::event()`, `search()` and `click()` never throw into your code. A failing write is reported and the call returns `null`.
+- `SiteAnalytics::event()`, `search()` and `click()` record nothing when called from a console command or queue job, where there is no visitor. Before, all such events counted for one phantom visitor.
 - The prune lottery deletes expired rows after the response is sent, not during the visitor's request.
 - `site-analytics:prune` and "Prune now" report page views too.
 - The country database download is streamed to disk instead of held in memory, with a 10 second connect timeout. The automatic update never throws, and no longer reports an error when another update is already running.
