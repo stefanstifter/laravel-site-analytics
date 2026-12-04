@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -37,10 +38,15 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Reverse the migrations. up() leaves an existing table alone, so this cannot know whether the table is the package's:
+     * a table that holds rows is kept, and only an empty one is dropped.
      */
     public function down(): void
     {
+        if (Schema::hasTable('page_views') && DB::table('page_views')->exists()) {
+            return;
+        }
+
         Schema::dropIfExists('page_views');
     }
 };

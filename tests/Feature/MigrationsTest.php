@@ -121,6 +121,22 @@ class MigrationsTest extends TestCase
         $this->assertSame(2, DB::table('page_views')->count());
     }
 
+    public function test_rolling_back_keeps_a_page_views_table_that_holds_rows(): void
+    {
+        $this->createAndreaseliaPageViewsTable();
+        $this->artisan('migrate')->assertSuccessful();
+
+        $this->artisan('migrate:rollback')->assertSuccessful();
+
+        $this->assertSame(['/', '/about'], DB::table('page_views')->orderBy('id')->pluck('uri')->all());
+        $this->assertFalse(Schema::hasTable('analytics_events'));
+
+        $this->artisan('migrate')->assertSuccessful();
+
+        $this->assertEqualsCanonicalizing(self::PAGE_VIEW_COLUMNS, Schema::getColumnListing('page_views'));
+        $this->assertSame(2, DB::table('page_views')->count());
+    }
+
     /**
      * The page_views table as andreaselia/analytics' migrations left it, holding two rows. With $withVisitor, as after 0.1's visitor migration.
      */
