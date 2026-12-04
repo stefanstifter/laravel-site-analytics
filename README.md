@@ -27,6 +27,8 @@ composer require stefanstifter/site-analytics:^0.5
 php artisan site-analytics:install
 ```
 
+That is the whole setup. It needs no queue worker, no scheduler and no Redis, and runs on shared hosting with SQLite, MySQL or MariaDB and the file or database cache. Where PHP runs as FPM, page views are written after the response has been sent; with CGI or mod_php the write (one cache read, one insert) happens at the end of the request, once the page is out. A failing write is logged and never shown to a visitor.
+
 ## Usage
 
 Record every page of the `web` group in `config/site-analytics.php`, keeping admin pages out:
@@ -152,9 +154,7 @@ Countries are looked up in a local copy of [DB-IP](https://db-ip.com)'s free IP-
 Get the database with `php artisan site-analytics:geoip-update`, or with the button on the System page. Without it, no country is recorded. To keep it fresh, either:
 
 - schedule the command monthly, or
-- set `geoip.auto_update` to `true` if you have no cron, as on most shared hosting. A page view after the database turns 35 days old then downloads a new one after the response is sent.
-
-Behind a proxy, load balancer or CDN, configure Laravel's [TrustProxies](https://laravel.com/docs/requests#configuring-trusted-proxies), or every visitor gets the proxy's IP and country. Visitors with the same browser then count as one, `ignored_ips` matches nobody, and the limits per IP address for clicks and agent requests apply to the whole site. The System page shows which IP and country the app sees for you.
+- set `geoip.auto_update` to `true` if you have no cron, as on most shared hosting. A page view after the database turns 35 days old then downloads a new one after the response is sent. Without PHP-FPM that one request stays open during the download, though its page is already out.
 
 ## Reports
 
@@ -182,7 +182,19 @@ To add your own tab after Overview, Searches, Clicks and Agents, register a rout
 
 Build the page with `<x-site-analytics::layout>` and the `stats`, `stat`, `panel`, `ranked-list`, `bar` and `table` components so it fits in. Tracking only? Set `routes.enabled` to `false`.
 
-Every number is counted from the tables when you open a report. A report that takes longer than a quarter of a second to build is kept in your cache for five minutes, so opening it again, switching periods back and forth or a colleague looking at the same page does not run the queries again; the page then says from when its numbers are and has a Refresh link. Reports that build faster always show the latest numbers. Change the times, or switch the cache off with `0`, in `config/site-analytics.php`:
+Every number is counted from the tables when you open a report. On a large site, see [Optional](#optional) for the report cache.
+
+## Configuration
+
+The usual suspects in `config/site-analytics.php`: `enabled` (env `ANALYTICS_ENABLED`), `track_group`, `exclude`, `ignored_ips`, `ignore_robots`, `agents`, `ignore_authenticated`, `clicks`, plus route, layout, extra navigation, retention and `geoip` settings. Each one is documented in the file.
+
+Expired events, clicks and agent requests are pruned now and then while recording, after the response is sent. Page views are kept until you set `page_views.retention_days`. To prune on a schedule instead, run `site-analytics:prune` daily and set `prune_lottery` to `[0, 1]`.
+
+## Optional
+
+Nothing here is needed on a small site.
+
+**Slow reports on large tables.** A report that takes longer than a quarter of a second to build is kept in your cache for five minutes; the page then says from when its numbers are and has a Refresh link. Faster reports are never cached. Change the times, or switch the cache off with `0`:
 
 ```php
 'reports' => [
@@ -191,20 +203,20 @@ Every number is counted from the tables when you open a report. A report that ta
 ],
 ```
 
-To have nobody wait for a slow report at all, build them ahead of time on a schedule. The command builds all four reports for the three periods, skips what is switched off or not migrated, never runs twice at once, and caches only what is slow, so it costs little on a small site:
+With a scheduler, you can build the reports ahead of time so nobody waits for one. The command skips what is switched off or not migrated, never runs twice at once and caches only what is slow:
 
 ```php
 Schedule::command('site-analytics:warm-reports')->everyFiveMinutes();
 // or less often, with the cache time to match: ->hourly() and ANALYTICS_REPORT_CACHE_SECONDS=3600
 ```
 
-Reports are built in the app's language; pass `--locale=de --locale=en` if your users read them in several.
+It builds in the app's language; pass `--locale=de --locale=en` if your users read the reports in several.
 
-## Configuration
+**Proxies.** Behind a proxy, load balancer or CDN, configure Laravel's [TrustProxies](https://laravel.com/docs/requests#configuring-trusted-proxies), or every visitor gets the proxy's IP and country. Visitors with the same browser then count as one, `ignored_ips` matches nobody, and the limits per IP address for clicks and agent requests apply to the whole site. The System page shows which IP and country the app sees for you.
 
-The usual suspects in `config/site-analytics.php`: `enabled` (env `ANALYTICS_ENABLED`), `track_group`, `exclude`, `ignored_ips`, `ignore_robots`, `agents`, `ignore_authenticated`, `clicks`, plus route, layout, extra navigation, retention and `geoip` settings. Each one is documented in the file.
+**Scheduled jobs instead of doing it while recording.** `site-analytics:prune` daily with `prune_lottery` set to `[0, 1]`, and `site-analytics:geoip-update` monthly.
 
-Expired events, clicks and agent requests are pruned now and then while recording, after the response is sent. Page views are kept until you set `page_views.retention_days`. To prune on a schedule instead, run `site-analytics:prune` daily and set `prune_lottery` to `[0, 1]`.
+**Octane.** Nothing to configure. It is covered by tests that simulate a long-running worker, not by a run under Octane itself.
 
 ## Changelog
 
