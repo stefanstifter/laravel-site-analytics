@@ -1,0 +1,287 @@
+{
+    "period": 30,
+    "agent": null,
+    "category": "ai_training",
+    "hints": [],
+    "tableMissing": false,
+    "hasRequests": true,
+    "summary": {
+        "requests": 76,
+        "clients": 58,
+        "markdown_served": 11,
+        "markdown_not_served": 4,
+        "llms": 11,
+        "missing": 20
+    },
+    "days": [
+        {
+            "date": "2026-05-17",
+            "label": "May 17, 2026",
+            "requests": 10,
+            "clients": 7
+        },
+        {
+            "date": "2026-05-26",
+            "label": "May 26, 2026",
+            "requests": 5,
+            "clients": 5
+        },
+        {
+            "date": "2026-06-03",
+            "label": "Jun 3, 2026",
+            "requests": 6,
+            "clients": 6
+        },
+        {
+            "date": "2026-06-07",
+            "label": "Jun 7, 2026",
+            "requests": 7,
+            "clients": 6
+        },
+        {
+            "date": "2026-06-08",
+            "label": "Jun 8, 2026",
+            "requests": 6,
+            "clients": 4
+        },
+        {
+            "date": "2026-06-09",
+            "label": "Jun 9, 2026",
+            "requests": 4,
+            "clients": 3
+        },
+        {
+            "date": "2026-06-10",
+            "label": "Jun 10, 2026",
+            "requests": 6,
+            "clients": 5
+        },
+        {
+            "date": "2026-06-12",
+            "label": "Jun 12, 2026",
+            "requests": 5,
+            "clients": 4
+        },
+        {
+            "date": "2026-06-13",
+            "label": "Jun 13, 2026",
+            "requests": 3,
+            "clients": 2
+        },
+        {
+            "date": "2026-06-14",
+            "label": "Jun 14, 2026",
+            "requests": 8,
+            "clients": 6
+        },
+        {
+            "date": "2026-06-15",
+            "label": "Jun 15, 2026",
+            "requests": 16,
+            "clients": 10
+        }
+    ],
+    "chart": "9838599b32c1e9a05986436a5058dd24f5595708",
+    "resources": [
+        {
+            "key": "markdown",
+            "label": "Markdown",
+            "requests": 22,
+            "statuses": "13 × 200 · 3 × 304 · 1 × 404 · 5 × 410",
+            "share": 100
+        },
+        {
+            "key": "page",
+            "label": "HTML pages",
+            "requests": 17,
+            "statuses": "6 × 200 · 2 × 304 · 2 × 404 · 4 × 410 · 3 × 500",
+            "share": 77
+        },
+        {
+            "key": "robots",
+            "label": "robots.txt",
+            "requests": 10,
+            "statuses": "3 × 200 · 4 × 304 · 1 × 404 · 2 × 410",
+            "share": 45
+        },
+        {
+            "key": "well_known",
+            "label": "well_known",
+            "requests": 10,
+            "statuses": "6 × 200 · 1 × 304 · 1 × 404 · 2 × 500",
+            "share": 45
+        },
+        {
+            "key": "llms",
+            "label": "llms.txt",
+            "requests": 7,
+            "statuses": "3 × 200 · 1 × 304 · 1 × 404 · 2 × 500",
+            "share": 32
+        },
+        {
+            "key": "sitemap",
+            "label": "Sitemap",
+            "requests": 6,
+            "statuses": "4 × 200 · 2 × 500",
+            "share": 27
+        },
+        {
+            "key": "llms_full",
+            "label": "llms-full.txt",
+            "requests": 4,
+            "statuses": "1 × 304 · 2 × 404 · 1 × 410",
+            "share": 18
+        }
+    ],
+    "agents": [
+        {
+            "key": "GPTBot",
+            "label": "GPTBot",
+            "category": "ai_training",
+            "category_label": "AI training",
+            "requests": 56,
+            "clients": 45,
+            "share": 100
+        },
+        {
+            "key": "ClaudeBot",
+            "label": "ClaudeBot",
+            "category": "ai_training",
+            "category_label": "AI training",
+            "requests": 20,
+            "clients": 18,
+            "share": 36
+        }
+    ],
+    "categories": [
+        {
+            "category": "ai_training",
+            "label": "AI training",
+            "requests": 76,
+            "share": 100
+        }
+    ],
+    "markdownPages": [
+        {
+            "label": "/docs/1",
+            "requests": 7,
+            "clients": 7,
+            "share": 100
+        },
+        {
+            "label": "/about.md",
+            "requests": 6,
+            "clients": 6,
+            "share": 86
+        },
+        {
+            "label": "/pricing.md",
+            "requests": 5,
+            "clients": 5,
+            "share": 71
+        },
+        {
+            "label": "/gone.md",
+            "requests": 4,
+            "clients": 4,
+            "share": 57
+        }
+    ],
+    "markdownVia": {
+        "accept": 7,
+        "extension": 11
+    },
+    "missingFiles": [
+        {
+            "label": "/docs/1",
+            "requests": 4,
+            "clients": 4,
+            "share": 100
+        },
+        {
+            "label": "/llms-full.txt",
+            "requests": 3,
+            "clients": 3,
+            "share": 75
+        },
+        {
+            "label": "/robots.txt",
+            "requests": 3,
+            "clients": 3,
+            "share": 75
+        },
+        {
+            "label": "/",
+            "requests": 2,
+            "clients": 2,
+            "share": 50
+        },
+        {
+            "label": "/about.md",
+            "requests": 2,
+            "clients": 2,
+            "share": 50
+        },
+        {
+            "label": "/.well-known/mcp.json",
+            "requests": 1,
+            "clients": 1,
+            "share": 25
+        },
+        {
+            "label": "/about",
+            "requests": 1,
+            "clients": 1,
+            "share": 25
+        },
+        {
+            "label": "/gone.md",
+            "requests": 1,
+            "clients": 1,
+            "share": 25
+        },
+        {
+            "label": "/llms.txt",
+            "requests": 1,
+            "clients": 1,
+            "share": 25
+        },
+        {
+            "label": "/pricing",
+            "requests": 1,
+            "clients": 1,
+            "share": 25
+        }
+    ],
+    "pages": [
+        {
+            "label": "/docs/1",
+            "requests": 8,
+            "clients": 8,
+            "share": 100
+        },
+        {
+            "label": "/",
+            "requests": 5,
+            "clients": 4,
+            "share": 63
+        },
+        {
+            "label": "/about",
+            "requests": 2,
+            "clients": 2,
+            "share": 25
+        },
+        {
+            "label": "/pricing",
+            "requests": 2,
+            "clients": 2,
+            "share": 25
+        }
+    ],
+    "unidentified": {
+        "browser_like": 0,
+        "bots": []
+    },
+    "empty_days": 19
+}

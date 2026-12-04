@@ -1,0 +1,498 @@
+{
+    "period": 365,
+    "hasClicks": true,
+    "grouped": false,
+    "group": null,
+    "link": null,
+    "linkDetails": null,
+    "summary": {
+        "clicks": 267,
+        "visitors": 179,
+        "page_visitors": 197,
+        "click_rate": 91
+    },
+    "days": [
+        {
+            "date": "2025-06-16",
+            "label": "Jun 16, 2025",
+            "clicks": 17,
+            "visitors": 10
+        },
+        {
+            "date": "2025-08-19",
+            "label": "Aug 19, 2025",
+            "clicks": 15,
+            "visitors": 11
+        },
+        {
+            "date": "2025-12-17",
+            "label": "Dec 17, 2025",
+            "clicks": 12,
+            "visitors": 9
+        },
+        {
+            "date": "2026-03-17",
+            "label": "Mar 17, 2026",
+            "clicks": 9,
+            "visitors": 7
+        },
+        {
+            "date": "2026-05-01",
+            "label": "May 1, 2026",
+            "clicks": 14,
+            "visitors": 11
+        },
+        {
+            "date": "2026-05-15",
+            "label": "May 15, 2026",
+            "clicks": 11,
+            "visitors": 9
+        },
+        {
+            "date": "2026-05-16",
+            "label": "May 16, 2026",
+            "clicks": 16,
+            "visitors": 10
+        },
+        {
+            "date": "2026-05-17",
+            "label": "May 17, 2026",
+            "clicks": 13,
+            "visitors": 10
+        },
+        {
+            "date": "2026-05-26",
+            "label": "May 26, 2026",
+            "clicks": 13,
+            "visitors": 11
+        },
+        {
+            "date": "2026-06-03",
+            "label": "Jun 3, 2026",
+            "clicks": 13,
+            "visitors": 9
+        },
+        {
+            "date": "2026-06-07",
+            "label": "Jun 7, 2026",
+            "clicks": 11,
+            "visitors": 8
+        },
+        {
+            "date": "2026-06-08",
+            "label": "Jun 8, 2026",
+            "clicks": 17,
+            "visitors": 9
+        },
+        {
+            "date": "2026-06-09",
+            "label": "Jun 9, 2026",
+            "clicks": 8,
+            "visitors": 6
+        },
+        {
+            "date": "2026-06-10",
+            "label": "Jun 10, 2026",
+            "clicks": 12,
+            "visitors": 9
+        },
+        {
+            "date": "2026-06-12",
+            "label": "Jun 12, 2026",
+            "clicks": 18,
+            "visitors": 10
+        },
+        {
+            "date": "2026-06-13",
+            "label": "Jun 13, 2026",
+            "clicks": 17,
+            "visitors": 14
+        },
+        {
+            "date": "2026-06-14",
+            "label": "Jun 14, 2026",
+            "clicks": 15,
+            "visitors": 8
+        },
+        {
+            "date": "2026-06-15",
+            "label": "Jun 15, 2026",
+            "clicks": 36,
+            "visitors": 18
+        }
+    ],
+    "chart": "512c67c8f7d00b9f5473f98fe3d80cf57d3341aa",
+    "groups": [
+        {
+            "group": "Hero",
+            "clicks": 99,
+            "visitors": 87,
+            "links": 12,
+            "share": 100
+        },
+        {
+            "group": "Side projects",
+            "clicks": 60,
+            "visitors": 52,
+            "links": 12,
+            "share": 61
+        },
+        {
+            "group": null,
+            "clicks": 55,
+            "visitors": 46,
+            "links": 12,
+            "share": 56
+        },
+        {
+            "group": "Footer",
+            "clicks": 53,
+            "visitors": 46,
+            "links": 12,
+            "share": 54
+        }
+    ],
+    "links": [
+        {
+            "key": "/page-3",
+            "label": "Link 3 (new)",
+            "href": "/page-3",
+            "target_host": null,
+            "group": "Hero",
+            "clicks": 14,
+            "visitors": 14,
+            "share": 100
+        },
+        {
+            "key": "Button 0",
+            "label": "Button 0",
+            "href": null,
+            "target_host": null,
+            "group": "Hero",
+            "clicks": 11,
+            "visitors": 10,
+            "share": 79
+        },
+        {
+            "key": "https://site8.example/x",
+            "label": "Link 8 (new)",
+            "href": "https://site8.example/x",
+            "target_host": "site8.example",
+            "group": "Hero",
+            "clicks": 10,
+            "visitors": 10,
+            "share": 71
+        },
+        {
+            "key": "/page-9",
+            "label": "Link 9 (new)",
+            "href": "/page-9",
+            "target_host": null,
+            "group": "Hero",
+            "clicks": 9,
+            "visitors": 7,
+            "share": 64
+        },
+        {
+            "key": "Button 0",
+            "label": "Button 0",
+            "href": null,
+            "target_host": null,
+            "group": "Side projects",
+            "clicks": 9,
+            "visitors": 9,
+            "share": 64
+        },
+        {
+            "key": "https://site2.example/x",
+            "label": "Link 2 (new)",
+            "href": "https://site2.example/x",
+            "target_host": "site2.example",
+            "group": "Side projects",
+            "clicks": 9,
+            "visitors": 9,
+            "share": 64
+        },
+        {
+            "key": "https://site2.example/x",
+            "label": "Link 2 (new)",
+            "href": "https://site2.example/x",
+            "target_host": "site2.example",
+            "group": "Hero",
+            "clicks": 9,
+            "visitors": 9,
+            "share": 64
+        },
+        {
+            "key": "https://site4.example/x",
+            "label": "Link 4 (new)",
+            "href": "https://site4.example/x",
+            "target_host": "site4.example",
+            "group": "Hero",
+            "clicks": 9,
+            "visitors": 9,
+            "share": 64
+        },
+        {
+            "key": "/page-1",
+            "label": "Link 1 (new)",
+            "href": "/page-1",
+            "target_host": null,
+            "group": "Hero",
+            "clicks": 8,
+            "visitors": 8,
+            "share": 57
+        },
+        {
+            "key": "Button 5",
+            "label": "Button 5",
+            "href": null,
+            "target_host": null,
+            "group": "Hero",
+            "clicks": 8,
+            "visitors": 8,
+            "share": 57
+        },
+        {
+            "key": "Button 5",
+            "label": "Button 5",
+            "href": null,
+            "target_host": null,
+            "group": "Footer",
+            "clicks": 8,
+            "visitors": 8,
+            "share": 57
+        },
+        {
+            "key": "https://site4.example/x",
+            "label": "Link 4 (new)",
+            "href": "https://site4.example/x",
+            "target_host": "site4.example",
+            "group": null,
+            "clicks": 8,
+            "visitors": 7,
+            "share": 57
+        },
+        {
+            "key": "Button 10",
+            "label": "Button 10",
+            "href": null,
+            "target_host": null,
+            "group": "Hero",
+            "clicks": 7,
+            "visitors": 7,
+            "share": 50
+        },
+        {
+            "key": "/page-11",
+            "label": "Link 11 (new)",
+            "href": "/page-11",
+            "target_host": null,
+            "group": "Side projects",
+            "clicks": 6,
+            "visitors": 6,
+            "share": 43
+        },
+        {
+            "key": "/page-7",
+            "label": "Link 7 (new)",
+            "href": "/page-7",
+            "target_host": null,
+            "group": "Hero",
+            "clicks": 6,
+            "visitors": 5,
+            "share": 43
+        },
+        {
+            "key": "/page-7",
+            "label": "Link 7 (new)",
+            "href": "/page-7",
+            "target_host": null,
+            "group": null,
+            "clicks": 6,
+            "visitors": 6,
+            "share": 43
+        },
+        {
+            "key": "Button 0",
+            "label": "Button 0",
+            "href": null,
+            "target_host": null,
+            "group": "Footer",
+            "clicks": 6,
+            "visitors": 4,
+            "share": 43
+        },
+        {
+            "key": "Button 10",
+            "label": "Button 10",
+            "href": null,
+            "target_host": null,
+            "group": "Side projects",
+            "clicks": 6,
+            "visitors": 5,
+            "share": 43
+        },
+        {
+            "key": "https://site2.example/x",
+            "label": "Link 2 (new)",
+            "href": "https://site2.example/x",
+            "target_host": "site2.example",
+            "group": "Footer",
+            "clicks": 6,
+            "visitors": 6,
+            "share": 43
+        },
+        {
+            "key": "https://site8.example/x",
+            "label": "Link 8 (new)",
+            "href": "https://site8.example/x",
+            "target_host": "site8.example",
+            "group": "Footer",
+            "clicks": 6,
+            "visitors": 6,
+            "share": 43
+        },
+        {
+            "key": "/page-11",
+            "label": "Link 11 (new)",
+            "href": "/page-11",
+            "target_host": null,
+            "group": "Hero",
+            "clicks": 5,
+            "visitors": 5,
+            "share": 36
+        },
+        {
+            "key": "/page-11",
+            "label": "Link 11",
+            "href": "/page-11",
+            "target_host": null,
+            "group": null,
+            "clicks": 5,
+            "visitors": 5,
+            "share": 36
+        },
+        {
+            "key": "/page-3",
+            "label": "Link 3",
+            "href": "/page-3",
+            "target_host": null,
+            "group": null,
+            "clicks": 5,
+            "visitors": 4,
+            "share": 36
+        },
+        {
+            "key": "/page-7",
+            "label": "Link 7",
+            "href": "/page-7",
+            "target_host": null,
+            "group": "Side projects",
+            "clicks": 5,
+            "visitors": 5,
+            "share": 36
+        },
+        {
+            "key": "/page-9",
+            "label": "Link 9 (new)",
+            "href": "/page-9",
+            "target_host": null,
+            "group": "Side projects",
+            "clicks": 5,
+            "visitors": 5,
+            "share": 36
+        }
+    ],
+    "pages": [
+        {
+            "uri": "/",
+            "clicks": 85,
+            "visitors": 70,
+            "page_visitors": 97,
+            "click_rate": 72
+        },
+        {
+            "uri": "/not-viewed",
+            "clicks": 54,
+            "visitors": 49,
+            "page_visitors": 0,
+            "click_rate": null
+        },
+        {
+            "uri": "/pricing",
+            "clicks": 45,
+            "visitors": 40,
+            "page_visitors": 34,
+            "click_rate": 100
+        },
+        {
+            "uri": "/blog/a",
+            "clicks": 42,
+            "visitors": 34,
+            "page_visitors": 38,
+            "click_rate": 89
+        },
+        {
+            "uri": "/about",
+            "clicks": 41,
+            "visitors": 36,
+            "page_visitors": 64,
+            "click_rate": 56
+        }
+    ],
+    "destinations": [
+        {
+            "host": "site2.example",
+            "clicks": 29,
+            "visitors": 26,
+            "share": 100
+        },
+        {
+            "host": "site4.example",
+            "clicks": 26,
+            "visitors": 24,
+            "share": 90
+        },
+        {
+            "host": "site8.example",
+            "clicks": 23,
+            "visitors": 21,
+            "share": 79
+        },
+        {
+            "host": "site6.example",
+            "clicks": 10,
+            "visitors": 10,
+            "share": 34
+        }
+    ],
+    "devices": [
+        {
+            "type": "other",
+            "label": "Other",
+            "clicks": 110,
+            "share": 41
+        },
+        {
+            "type": "tablet",
+            "label": "Tablet",
+            "clicks": 58,
+            "share": 22
+        },
+        {
+            "type": "desktop",
+            "label": "Desktop",
+            "clicks": 50,
+            "share": 19
+        },
+        {
+            "type": "phone",
+            "label": "Phone",
+            "clicks": 49,
+            "share": 18
+        }
+    ],
+    "linkLimit": 25,
+    "empty_days": 347
+}

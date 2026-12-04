@@ -1,0 +1,339 @@
+{
+    "period": 365,
+    "hasClicks": true,
+    "grouped": true,
+    "group": "Hero",
+    "link": null,
+    "linkDetails": null,
+    "summary": {
+        "clicks": 99,
+        "visitors": 87,
+        "page_visitors": 197,
+        "click_rate": 44
+    },
+    "days": [
+        {
+            "date": "2025-06-16",
+            "label": "Jun 16, 2025",
+            "clicks": 5,
+            "visitors": 5
+        },
+        {
+            "date": "2025-08-19",
+            "label": "Aug 19, 2025",
+            "clicks": 4,
+            "visitors": 4
+        },
+        {
+            "date": "2025-12-17",
+            "label": "Dec 17, 2025",
+            "clicks": 4,
+            "visitors": 3
+        },
+        {
+            "date": "2026-03-17",
+            "label": "Mar 17, 2026",
+            "clicks": 2,
+            "visitors": 2
+        },
+        {
+            "date": "2026-05-01",
+            "label": "May 1, 2026",
+            "clicks": 3,
+            "visitors": 3
+        },
+        {
+            "date": "2026-05-15",
+            "label": "May 15, 2026",
+            "clicks": 4,
+            "visitors": 4
+        },
+        {
+            "date": "2026-05-16",
+            "label": "May 16, 2026",
+            "clicks": 7,
+            "visitors": 5
+        },
+        {
+            "date": "2026-05-17",
+            "label": "May 17, 2026",
+            "clicks": 8,
+            "visitors": 7
+        },
+        {
+            "date": "2026-05-26",
+            "label": "May 26, 2026",
+            "clicks": 5,
+            "visitors": 5
+        },
+        {
+            "date": "2026-06-03",
+            "label": "Jun 3, 2026",
+            "clicks": 5,
+            "visitors": 5
+        },
+        {
+            "date": "2026-06-07",
+            "label": "Jun 7, 2026",
+            "clicks": 3,
+            "visitors": 3
+        },
+        {
+            "date": "2026-06-08",
+            "label": "Jun 8, 2026",
+            "clicks": 6,
+            "visitors": 5
+        },
+        {
+            "date": "2026-06-09",
+            "label": "Jun 9, 2026",
+            "clicks": 3,
+            "visitors": 3
+        },
+        {
+            "date": "2026-06-10",
+            "label": "Jun 10, 2026",
+            "clicks": 7,
+            "visitors": 6
+        },
+        {
+            "date": "2026-06-12",
+            "label": "Jun 12, 2026",
+            "clicks": 10,
+            "visitors": 8
+        },
+        {
+            "date": "2026-06-13",
+            "label": "Jun 13, 2026",
+            "clicks": 6,
+            "visitors": 6
+        },
+        {
+            "date": "2026-06-14",
+            "label": "Jun 14, 2026",
+            "clicks": 6,
+            "visitors": 4
+        },
+        {
+            "date": "2026-06-15",
+            "label": "Jun 15, 2026",
+            "clicks": 11,
+            "visitors": 9
+        }
+    ],
+    "chart": "a4f03fd6fa98d537aeae63df08e3ff26684bcfb0",
+    "groups": [],
+    "links": [
+        {
+            "key": "/page-3",
+            "label": "Link 3 (new)",
+            "href": "/page-3",
+            "target_host": null,
+            "group": null,
+            "clicks": 14,
+            "visitors": 14,
+            "share": 100
+        },
+        {
+            "key": "Button 0",
+            "label": "Button 0",
+            "href": null,
+            "target_host": null,
+            "group": null,
+            "clicks": 11,
+            "visitors": 10,
+            "share": 79
+        },
+        {
+            "key": "https://site8.example/x",
+            "label": "Link 8 (new)",
+            "href": "https://site8.example/x",
+            "target_host": "site8.example",
+            "group": null,
+            "clicks": 10,
+            "visitors": 10,
+            "share": 71
+        },
+        {
+            "key": "/page-9",
+            "label": "Link 9 (new)",
+            "href": "/page-9",
+            "target_host": null,
+            "group": null,
+            "clicks": 9,
+            "visitors": 7,
+            "share": 64
+        },
+        {
+            "key": "https://site2.example/x",
+            "label": "Link 2 (new)",
+            "href": "https://site2.example/x",
+            "target_host": "site2.example",
+            "group": null,
+            "clicks": 9,
+            "visitors": 9,
+            "share": 64
+        },
+        {
+            "key": "https://site4.example/x",
+            "label": "Link 4 (new)",
+            "href": "https://site4.example/x",
+            "target_host": "site4.example",
+            "group": null,
+            "clicks": 9,
+            "visitors": 9,
+            "share": 64
+        },
+        {
+            "key": "/page-1",
+            "label": "Link 1 (new)",
+            "href": "/page-1",
+            "target_host": null,
+            "group": null,
+            "clicks": 8,
+            "visitors": 8,
+            "share": 57
+        },
+        {
+            "key": "Button 5",
+            "label": "Button 5",
+            "href": null,
+            "target_host": null,
+            "group": null,
+            "clicks": 8,
+            "visitors": 8,
+            "share": 57
+        },
+        {
+            "key": "Button 10",
+            "label": "Button 10",
+            "href": null,
+            "target_host": null,
+            "group": null,
+            "clicks": 7,
+            "visitors": 7,
+            "share": 50
+        },
+        {
+            "key": "/page-7",
+            "label": "Link 7 (new)",
+            "href": "/page-7",
+            "target_host": null,
+            "group": null,
+            "clicks": 6,
+            "visitors": 5,
+            "share": 43
+        },
+        {
+            "key": "/page-11",
+            "label": "Link 11 (new)",
+            "href": "/page-11",
+            "target_host": null,
+            "group": null,
+            "clicks": 5,
+            "visitors": 5,
+            "share": 36
+        },
+        {
+            "key": "https://site6.example/x",
+            "label": "Link 6 (new)",
+            "href": "https://site6.example/x",
+            "target_host": "site6.example",
+            "group": null,
+            "clicks": 3,
+            "visitors": 3,
+            "share": 21
+        }
+    ],
+    "pages": [
+        {
+            "uri": "/",
+            "clicks": 40,
+            "visitors": 33,
+            "page_visitors": 97,
+            "click_rate": 34
+        },
+        {
+            "uri": "/about",
+            "clicks": 18,
+            "visitors": 17,
+            "page_visitors": 64,
+            "click_rate": 27
+        },
+        {
+            "uri": "/blog/a",
+            "clicks": 17,
+            "visitors": 16,
+            "page_visitors": 38,
+            "click_rate": 42
+        },
+        {
+            "uri": "/not-viewed",
+            "clicks": 15,
+            "visitors": 15,
+            "page_visitors": 0,
+            "click_rate": null
+        },
+        {
+            "uri": "/pricing",
+            "clicks": 9,
+            "visitors": 9,
+            "page_visitors": 34,
+            "click_rate": 26
+        }
+    ],
+    "destinations": [
+        {
+            "host": "site8.example",
+            "clicks": 10,
+            "visitors": 10,
+            "share": 100
+        },
+        {
+            "host": "site2.example",
+            "clicks": 9,
+            "visitors": 9,
+            "share": 90
+        },
+        {
+            "host": "site4.example",
+            "clicks": 9,
+            "visitors": 9,
+            "share": 90
+        },
+        {
+            "host": "site6.example",
+            "clicks": 3,
+            "visitors": 3,
+            "share": 30
+        }
+    ],
+    "devices": [
+        {
+            "type": "other",
+            "label": "Other",
+            "clicks": 43,
+            "share": 43
+        },
+        {
+            "type": "phone",
+            "label": "Phone",
+            "clicks": 20,
+            "share": 20
+        },
+        {
+            "type": "tablet",
+            "label": "Tablet",
+            "clicks": 20,
+            "share": 20
+        },
+        {
+            "type": "desktop",
+            "label": "Desktop",
+            "clicks": 16,
+            "share": 16
+        }
+    ],
+    "linkLimit": 25,
+    "empty_days": 347
+}

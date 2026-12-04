@@ -1,0 +1,154 @@
+{
+    "period": 30,
+    "hasClicks": true,
+    "grouped": false,
+    "group": null,
+    "link": "Button 5",
+    "linkDetails": {
+        "label": "Button 5",
+        "href": null,
+        "target_host": null
+    },
+    "summary": {
+        "clicks": 15,
+        "visitors": 15,
+        "page_visitors": 121,
+        "click_rate": 12
+    },
+    "days": [
+        {
+            "date": "2026-06-03",
+            "label": "Jun 3, 2026",
+            "clicks": 2,
+            "visitors": 2
+        },
+        {
+            "date": "2026-06-07",
+            "label": "Jun 7, 2026",
+            "clicks": 2,
+            "visitors": 2
+        },
+        {
+            "date": "2026-06-08",
+            "label": "Jun 8, 2026",
+            "clicks": 3,
+            "visitors": 3
+        },
+        {
+            "date": "2026-06-10",
+            "label": "Jun 10, 2026",
+            "clicks": 2,
+            "visitors": 2
+        },
+        {
+            "date": "2026-06-14",
+            "label": "Jun 14, 2026",
+            "clicks": 2,
+            "visitors": 2
+        },
+        {
+            "date": "2026-06-15",
+            "label": "Jun 15, 2026",
+            "clicks": 4,
+            "visitors": 4
+        }
+    ],
+    "chart": "02a97e0d2f23465b2f80031b401de63c02089f81",
+    "groups": [
+        {
+            "group": "Hero",
+            "clicks": 7,
+            "visitors": 7,
+            "links": 1,
+            "share": 100
+        },
+        {
+            "group": "Footer",
+            "clicks": 4,
+            "visitors": 4,
+            "links": 1,
+            "share": 57
+        },
+        {
+            "group": null,
+            "clicks": 3,
+            "visitors": 3,
+            "links": 1,
+            "share": 43
+        },
+        {
+            "group": "Side projects",
+            "clicks": 1,
+            "visitors": 1,
+            "links": 1,
+            "share": 14
+        }
+    ],
+    "links": [],
+    "pages": [
+        {
+            "uri": "/",
+            "clicks": 5,
+            "visitors": 5,
+            "page_visitors": 60,
+            "click_rate": 8
+        },
+        {
+            "uri": "/about",
+            "clicks": 4,
+            "visitors": 4,
+            "page_visitors": 41,
+            "click_rate": 10
+        },
+        {
+            "uri": "/not-viewed",
+            "clicks": 3,
+            "visitors": 3,
+            "page_visitors": 0,
+            "click_rate": null
+        },
+        {
+            "uri": "/pricing",
+            "clicks": 2,
+            "visitors": 2,
+            "page_visitors": 23,
+            "click_rate": 9
+        },
+        {
+            "uri": "/blog/a",
+            "clicks": 1,
+            "visitors": 1,
+            "page_visitors": 24,
+            "click_rate": 4
+        }
+    ],
+    "destinations": [],
+    "devices": [
+        {
+            "type": "other",
+            "label": "Other",
+            "clicks": 9,
+            "share": 60
+        },
+        {
+            "type": "desktop",
+            "label": "Desktop",
+            "clicks": 3,
+            "share": 20
+        },
+        {
+            "type": "phone",
+            "label": "Phone",
+            "clicks": 2,
+            "share": 13
+        },
+        {
+            "type": "tablet",
+            "label": "Tablet",
+            "clicks": 1,
+            "share": 7
+        }
+    ],
+    "linkLimit": 25,
+    "empty_days": 24
+}

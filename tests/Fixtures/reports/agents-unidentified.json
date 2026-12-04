@@ -1,0 +1,411 @@
+{
+    "period": 365,
+    "agent": null,
+    "category": null,
+    "hints": [],
+    "tableMissing": false,
+    "hasRequests": true,
+    "summary": {
+        "requests": 352,
+        "clients": 195,
+        "markdown_served": 27,
+        "markdown_not_served": 19,
+        "llms": 68,
+        "missing": 97
+    },
+    "days": [
+        {
+            "date": "2025-06-16",
+            "label": "Jun 16, 2025",
+            "requests": 17,
+            "clients": 9
+        },
+        {
+            "date": "2025-08-19",
+            "label": "Aug 19, 2025",
+            "requests": 32,
+            "clients": 14
+        },
+        {
+            "date": "2025-12-17",
+            "label": "Dec 17, 2025",
+            "requests": 15,
+            "clients": 10
+        },
+        {
+            "date": "2026-03-17",
+            "label": "Mar 17, 2026",
+            "requests": 23,
+            "clients": 14
+        },
+        {
+            "date": "2026-05-01",
+            "label": "May 1, 2026",
+            "requests": 13,
+            "clients": 10
+        },
+        {
+            "date": "2026-05-15",
+            "label": "May 15, 2026",
+            "requests": 20,
+            "clients": 13
+        },
+        {
+            "date": "2026-05-16",
+            "label": "May 16, 2026",
+            "requests": 16,
+            "clients": 10
+        },
+        {
+            "date": "2026-05-17",
+            "label": "May 17, 2026",
+            "requests": 24,
+            "clients": 11
+        },
+        {
+            "date": "2026-05-26",
+            "label": "May 26, 2026",
+            "requests": 13,
+            "clients": 10
+        },
+        {
+            "date": "2026-06-03",
+            "label": "Jun 3, 2026",
+            "requests": 20,
+            "clients": 10
+        },
+        {
+            "date": "2026-06-07",
+            "label": "Jun 7, 2026",
+            "requests": 18,
+            "clients": 11
+        },
+        {
+            "date": "2026-06-08",
+            "label": "Jun 8, 2026",
+            "requests": 17,
+            "clients": 9
+        },
+        {
+            "date": "2026-06-09",
+            "label": "Jun 9, 2026",
+            "requests": 17,
+            "clients": 11
+        },
+        {
+            "date": "2026-06-10",
+            "label": "Jun 10, 2026",
+            "requests": 19,
+            "clients": 10
+        },
+        {
+            "date": "2026-06-12",
+            "label": "Jun 12, 2026",
+            "requests": 14,
+            "clients": 8
+        },
+        {
+            "date": "2026-06-13",
+            "label": "Jun 13, 2026",
+            "requests": 12,
+            "clients": 8
+        },
+        {
+            "date": "2026-06-14",
+            "label": "Jun 14, 2026",
+            "requests": 22,
+            "clients": 13
+        },
+        {
+            "date": "2026-06-15",
+            "label": "Jun 15, 2026",
+            "requests": 40,
+            "clients": 14
+        }
+    ],
+    "chart": "fb558ceb44b5edd372319d87752deb82fc4cde06",
+    "resources": [
+        {
+            "key": "markdown",
+            "label": "Markdown",
+            "requests": 87,
+            "statuses": "35 × 200 · 14 × 304 · 12 × 404 · 12 × 410 · 14 × 500",
+            "share": 100
+        },
+        {
+            "key": "page",
+            "label": "HTML pages",
+            "requests": 79,
+            "statuses": "32 × 200 · 9 × 304 · 13 × 404 · 11 × 410 · 14 × 500",
+            "share": 91
+        },
+        {
+            "key": "sitemap",
+            "label": "Sitemap",
+            "requests": 40,
+            "statuses": "20 × 200 · 4 × 304 · 3 × 404 · 5 × 410 · 8 × 500",
+            "share": 46
+        },
+        {
+            "key": "well_known",
+            "label": "well_known",
+            "requests": 40,
+            "statuses": "19 × 200 · 8 × 304 · 5 × 404 · 3 × 410 · 5 × 500",
+            "share": 46
+        },
+        {
+            "key": "llms_full",
+            "label": "llms-full.txt",
+            "requests": 39,
+            "statuses": "17 × 200 · 4 × 304 · 5 × 404 · 7 × 410 · 6 × 500",
+            "share": 45
+        },
+        {
+            "key": "robots",
+            "label": "robots.txt",
+            "requests": 38,
+            "statuses": "12 × 200 · 12 × 304 · 6 × 404 · 6 × 410 · 2 × 500",
+            "share": 44
+        },
+        {
+            "key": "llms",
+            "label": "llms.txt",
+            "requests": 29,
+            "statuses": "12 × 200 · 4 × 304 · 5 × 404 · 4 × 410 · 4 × 500",
+            "share": 33
+        }
+    ],
+    "agents": [
+        {
+            "key": "GPTBot",
+            "label": "GPTBot",
+            "category": "ai_training",
+            "category_label": "AI training",
+            "requests": 86,
+            "clients": 74,
+            "share": 100
+        },
+        {
+            "key": "-",
+            "label": "Browser-like clients",
+            "category": "unidentified",
+            "category_label": "Other bots",
+            "requests": 60,
+            "clients": 56,
+            "share": 70
+        },
+        {
+            "key": "Claude Code",
+            "label": "Claude Code",
+            "category": "coding_agent",
+            "category_label": "Coding agents",
+            "requests": 48,
+            "clients": 45,
+            "share": 56
+        },
+        {
+            "key": "PerplexityBot",
+            "label": "PerplexityBot",
+            "category": "ai_search",
+            "category_label": "AI search",
+            "requests": 48,
+            "clients": 44,
+            "share": 56
+        },
+        {
+            "key": "curl",
+            "label": "curl",
+            "category": "other_bot",
+            "category_label": "Other bots",
+            "requests": 43,
+            "clients": 40,
+            "share": 50
+        },
+        {
+            "key": "acme-bot",
+            "label": "acme-bot",
+            "category": "other_bot",
+            "category_label": "Other bots",
+            "requests": 37,
+            "clients": 32,
+            "share": 43
+        },
+        {
+            "key": "ClaudeBot",
+            "label": "ClaudeBot",
+            "category": "ai_training",
+            "category_label": "AI training",
+            "requests": 30,
+            "clients": 28,
+            "share": 35
+        }
+    ],
+    "categories": [
+        {
+            "category": "coding_agent",
+            "label": "Coding agents",
+            "requests": 48,
+            "share": 14
+        },
+        {
+            "category": "ai_search",
+            "label": "AI search",
+            "requests": 48,
+            "share": 14
+        },
+        {
+            "category": "ai_training",
+            "label": "AI training",
+            "requests": 116,
+            "share": 33
+        },
+        {
+            "category": "other_bot",
+            "label": "Other bots",
+            "requests": 80,
+            "share": 23
+        },
+        {
+            "category": "unidentified",
+            "label": "Other bots",
+            "requests": 60,
+            "share": 17
+        }
+    ],
+    "markdownPages": [
+        {
+            "label": "/about.md",
+            "requests": 24,
+            "clients": 22,
+            "share": 100
+        },
+        {
+            "label": "/gone.md",
+            "requests": 22,
+            "clients": 22,
+            "share": 92
+        },
+        {
+            "label": "/docs/1",
+            "requests": 21,
+            "clients": 21,
+            "share": 88
+        },
+        {
+            "label": "/pricing.md",
+            "requests": 20,
+            "clients": 19,
+            "share": 83
+        }
+    ],
+    "markdownVia": {
+        "accept": 31,
+        "extension": 29
+    },
+    "missingFiles": [
+        {
+            "label": "/llms-full.txt",
+            "requests": 12,
+            "clients": 12,
+            "share": 100
+        },
+        {
+            "label": "/robots.txt",
+            "requests": 12,
+            "clients": 12,
+            "share": 100
+        },
+        {
+            "label": "/docs/1",
+            "requests": 10,
+            "clients": 10,
+            "share": 83
+        },
+        {
+            "label": "/llms.txt",
+            "requests": 9,
+            "clients": 9,
+            "share": 75
+        },
+        {
+            "label": "/",
+            "requests": 8,
+            "clients": 8,
+            "share": 67
+        },
+        {
+            "label": "/sitemap.xml",
+            "requests": 8,
+            "clients": 8,
+            "share": 67
+        },
+        {
+            "label": "/.well-known/mcp.json",
+            "requests": 7,
+            "clients": 7,
+            "share": 58
+        },
+        {
+            "label": "/about.md",
+            "requests": 7,
+            "clients": 7,
+            "share": 58
+        },
+        {
+            "label": "/gone.md",
+            "requests": 6,
+            "clients": 6,
+            "share": 50
+        },
+        {
+            "label": "/pricing",
+            "requests": 6,
+            "clients": 6,
+            "share": 50
+        }
+    ],
+    "pages": [
+        {
+            "label": "/",
+            "requests": 26,
+            "clients": 25,
+            "share": 100
+        },
+        {
+            "label": "/docs/1",
+            "requests": 21,
+            "clients": 21,
+            "share": 81
+        },
+        {
+            "label": "/about",
+            "requests": 16,
+            "clients": 16,
+            "share": 62
+        },
+        {
+            "label": "/pricing",
+            "requests": 16,
+            "clients": 16,
+            "share": 62
+        }
+    ],
+    "unidentified": {
+        "browser_like": 0,
+        "bots": [
+            {
+                "label": "curl",
+                "requests": 43,
+                "clients": 40,
+                "share": 100
+            },
+            {
+                "label": "acme-bot",
+                "requests": 37,
+                "clients": 32,
+                "share": 86
+            }
+        ]
+    },
+    "empty_days": 347
+}

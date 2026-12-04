@@ -1,0 +1,390 @@
+{
+    "period": 7,
+    "summary": {
+        "searches": 127,
+        "searchers": 90,
+        "without_results": 37,
+        "without_results_share": 29
+    },
+    "topTerms": [
+        {
+            "term": "alps",
+            "searches": 28,
+            "searchers": 26,
+            "without_results": 6
+        },
+        {
+            "term": "9",
+            "searches": 14,
+            "searchers": 13,
+            "without_results": 5
+        },
+        {
+            "term": "10",
+            "searches": 13,
+            "searchers": 12,
+            "without_results": 5
+        },
+        {
+            "term": "trail",
+            "searches": 9,
+            "searchers": 9,
+            "without_results": 3
+        },
+        {
+            "term": "zermatt",
+            "searches": 7,
+            "searchers": 7,
+            "without_results": 4
+        },
+        {
+            "term": "ötztal",
+            "searches": 7,
+            "searchers": 7,
+            "without_results": 1
+        },
+        {
+            "term": "trail run",
+            "searches": 5,
+            "searchers": 5,
+            "without_results": 1
+        },
+        {
+            "term": "Ötztal",
+            "searches": 5,
+            "searchers": 4,
+            "without_results": 1
+        },
+        {
+            "term": "ultra",
+            "searches": 3,
+            "searchers": 3,
+            "without_results": 1
+        },
+        {
+            "term": "x1",
+            "searches": 2,
+            "searchers": 2,
+            "without_results": 0
+        },
+        {
+            "term": "x17",
+            "searches": 2,
+            "searchers": 2,
+            "without_results": 0
+        },
+        {
+            "term": "x32",
+            "searches": 2,
+            "searchers": 2,
+            "without_results": 1
+        },
+        {
+            "term": "x34",
+            "searches": 2,
+            "searchers": 2,
+            "without_results": 0
+        },
+        {
+            "term": "x10",
+            "searches": 1,
+            "searchers": 1,
+            "without_results": 1
+        },
+        {
+            "term": "x11",
+            "searches": 1,
+            "searchers": 1,
+            "without_results": 1
+        },
+        {
+            "term": "x16",
+            "searches": 1,
+            "searchers": 1,
+            "without_results": 0
+        },
+        {
+            "term": "x21",
+            "searches": 1,
+            "searchers": 1,
+            "without_results": 1
+        },
+        {
+            "term": "x24",
+            "searches": 1,
+            "searchers": 1,
+            "without_results": 0
+        },
+        {
+            "term": "x4",
+            "searches": 1,
+            "searchers": 1,
+            "without_results": 0
+        }
+    ],
+    "termsWithoutResults": [
+        {
+            "term": "alps",
+            "searches": 28,
+            "searchers": 26,
+            "without_results": 6
+        },
+        {
+            "term": "9",
+            "searches": 14,
+            "searchers": 13,
+            "without_results": 5
+        },
+        {
+            "term": "10",
+            "searches": 13,
+            "searchers": 12,
+            "without_results": 5
+        },
+        {
+            "term": "zermatt",
+            "searches": 7,
+            "searchers": 7,
+            "without_results": 4
+        },
+        {
+            "term": "trail",
+            "searches": 9,
+            "searchers": 9,
+            "without_results": 3
+        },
+        {
+            "term": "trail run",
+            "searches": 5,
+            "searchers": 5,
+            "without_results": 1
+        },
+        {
+            "term": "ultra",
+            "searches": 3,
+            "searchers": 3,
+            "without_results": 1
+        },
+        {
+            "term": "x10",
+            "searches": 1,
+            "searchers": 1,
+            "without_results": 1
+        },
+        {
+            "term": "x11",
+            "searches": 1,
+            "searchers": 1,
+            "without_results": 1
+        },
+        {
+            "term": "x21",
+            "searches": 1,
+            "searchers": 1,
+            "without_results": 1
+        },
+        {
+            "term": "x32",
+            "searches": 2,
+            "searchers": 2,
+            "without_results": 1
+        },
+        {
+            "term": "Ötztal",
+            "searches": 5,
+            "searchers": 4,
+            "without_results": 1
+        },
+        {
+            "term": "ötztal",
+            "searches": 7,
+            "searchers": 7,
+            "without_results": 1
+        }
+    ],
+    "filterUsage": {
+        "region": {
+            "label": "Region",
+            "total": 60,
+            "values": [
+                {
+                    "label": "Europe",
+                    "searches": 31,
+                    "share": 52
+                },
+                {
+                    "label": "Alps",
+                    "searches": 16,
+                    "share": 27
+                },
+                {
+                    "label": "Tirol / Südtirol",
+                    "searches": 7,
+                    "share": 12
+                },
+                {
+                    "label": "North America",
+                    "searches": 6,
+                    "share": 10
+                }
+            ]
+        },
+        "month": {
+            "label": "Month",
+            "total": 38,
+            "values": [
+                {
+                    "label": "Month 3",
+                    "searches": 12,
+                    "share": 32
+                },
+                {
+                    "label": "Month 4",
+                    "searches": 12,
+                    "share": 32
+                },
+                {
+                    "label": "Month 2",
+                    "searches": 10,
+                    "share": 26
+                },
+                {
+                    "label": "Month 1",
+                    "searches": 4,
+                    "share": 11
+                }
+            ]
+        },
+        "distance": {
+            "label": "Distance",
+            "total": 16,
+            "values": [
+                {
+                    "label": "10K",
+                    "searches": 11,
+                    "share": 69
+                },
+                {
+                    "label": "42K",
+                    "searches": 5,
+                    "share": 31
+                }
+            ]
+        },
+        "year": {
+            "label": "Year",
+            "total": 16,
+            "values": [
+                {
+                    "label": "2026",
+                    "searches": 8,
+                    "share": 50
+                },
+                {
+                    "label": "2027",
+                    "searches": 8,
+                    "share": 50
+                }
+            ]
+        },
+        "location": {
+            "label": "Location",
+            "total": 16,
+            "values": [
+                {
+                    "label": "City 3",
+                    "searches": 4,
+                    "share": 25
+                },
+                {
+                    "label": "City 4",
+                    "searches": 4,
+                    "share": 25
+                },
+                {
+                    "label": "City 0",
+                    "searches": 3,
+                    "share": 19
+                },
+                {
+                    "label": "City 1",
+                    "searches": 2,
+                    "share": 13
+                },
+                {
+                    "label": "City 2",
+                    "searches": 2,
+                    "share": 13
+                },
+                {
+                    "label": "City 5",
+                    "searches": 1,
+                    "share": 6
+                }
+            ]
+        }
+    },
+    "combinations": [
+        {
+            "label": "Region: Europe · Month: Month 3",
+            "searches": 7
+        },
+        {
+            "label": "Region: Tirol / Südtirol",
+            "searches": 7
+        },
+        {
+            "label": "Region: Europe",
+            "searches": 6
+        },
+        {
+            "label": "Region: North America",
+            "searches": 6
+        },
+        {
+            "label": "Month: Month 2 · Region: Europe",
+            "searches": 5
+        },
+        {
+            "label": "Region: Europe · Month: Month 4",
+            "searches": 5
+        },
+        {
+            "label": "Distance: 10K · Year: 2027 · Location: City 4",
+            "searches": 3
+        },
+        {
+            "label": "Region: Alps",
+            "searches": 3
+        },
+        {
+            "label": "Region: Alps · Month: Month 4",
+            "searches": 3
+        },
+        {
+            "label": "Region: Europe · Month: Month 2",
+            "searches": 3
+        },
+        {
+            "label": "Distance: 10K · Year: 2026 · Location: City 0",
+            "searches": 2
+        },
+        {
+            "label": "Distance: 10K · Year: 2026 · Location: City 3",
+            "searches": 2
+        },
+        {
+            "label": "Month: Month 1 · Region: Alps",
+            "searches": 2
+        },
+        {
+            "label": "Month: Month 3 · Region: Alps",
+            "searches": 2
+        },
+        {
+            "label": "Month: Month 3 · Region: Europe",
+            "searches": 2
+        }
+    ],
+    "termLimit": 25
+}

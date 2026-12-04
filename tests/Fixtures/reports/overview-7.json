@@ -1,0 +1,380 @@
+{
+    "period": 7,
+    "days": [
+        {
+            "date": "2026-06-09",
+            "label": "Jun 9, 2026",
+            "visitors": 22,
+            "page_views": 37,
+            "mobile_share": 64
+        },
+        {
+            "date": "2026-06-10",
+            "label": "Jun 10, 2026",
+            "visitors": 19,
+            "page_views": 29,
+            "mobile_share": 63
+        },
+        {
+            "date": "2026-06-12",
+            "label": "Jun 12, 2026",
+            "visitors": 21,
+            "page_views": 35,
+            "mobile_share": 71
+        },
+        {
+            "date": "2026-06-13",
+            "label": "Jun 13, 2026",
+            "visitors": 17,
+            "page_views": 26,
+            "mobile_share": 53
+        },
+        {
+            "date": "2026-06-14",
+            "label": "Jun 14, 2026",
+            "visitors": 17,
+            "page_views": 24,
+            "mobile_share": 41
+        },
+        {
+            "date": "2026-06-15",
+            "label": "Jun 15, 2026",
+            "visitors": 28,
+            "page_views": 53,
+            "mobile_share": 71
+        }
+    ],
+    "chart": "5b8f06bcbba686b6340fd4cd18a555159be11c38",
+    "devices": [
+        {
+            "type": "other",
+            "label": "Other",
+            "visitors": 52,
+            "share": 29
+        },
+        {
+            "type": "phone",
+            "label": "Phone",
+            "visitors": 50,
+            "share": 28
+        },
+        {
+            "type": "desktop",
+            "label": "Desktop",
+            "visitors": 39,
+            "share": 22
+        },
+        {
+            "type": "tablet",
+            "label": "Tablet",
+            "visitors": 38,
+            "share": 21
+        }
+    ],
+    "pages": [
+        {
+            "label": "/",
+            "visitors": 31,
+            "page_views": 36,
+            "share": 100
+        },
+        {
+            "label": "/docs/2",
+            "visitors": 21,
+            "page_views": 23,
+            "share": 68
+        },
+        {
+            "label": "/contact",
+            "visitors": 18,
+            "page_views": 20,
+            "share": 58
+        },
+        {
+            "label": "/blog/c",
+            "visitors": 18,
+            "page_views": 19,
+            "share": 58
+        },
+        {
+            "label": "/about",
+            "visitors": 18,
+            "page_views": 18,
+            "share": 58
+        },
+        {
+            "label": "/Über uns",
+            "visitors": 17,
+            "page_views": 17,
+            "share": 55
+        },
+        {
+            "label": "/blog/b",
+            "visitors": 16,
+            "page_views": 16,
+            "share": 52
+        },
+        {
+            "label": "/blog/a",
+            "visitors": 12,
+            "page_views": 14,
+            "share": 39
+        },
+        {
+            "label": "/pricing",
+            "visitors": 12,
+            "page_views": 13,
+            "share": 39
+        },
+        {
+            "label": "/docs/1",
+            "visitors": 11,
+            "page_views": 11,
+            "share": 35
+        }
+    ],
+    "referrers": [
+        {
+            "label": "google.com",
+            "visitors": 34,
+            "page_views": 37,
+            "share": 100,
+            "badge": null
+        },
+        {
+            "label": "github.com",
+            "visitors": 20,
+            "page_views": 20,
+            "share": 59,
+            "badge": null
+        },
+        {
+            "label": "bing.com",
+            "visitors": 19,
+            "page_views": 20,
+            "share": 56,
+            "badge": null
+        },
+        {
+            "label": "perplexity.ai",
+            "visitors": 18,
+            "page_views": 20,
+            "share": 53,
+            "badge": "AI"
+        },
+        {
+            "label": "android-app://com.openai.chatgpt/x",
+            "visitors": 13,
+            "page_views": 13,
+            "share": 38,
+            "badge": "AI"
+        },
+        {
+            "label": "chatgpt.com",
+            "visitors": 13,
+            "page_views": 13,
+            "share": 38,
+            "badge": "AI"
+        }
+    ],
+    "aiAssistants": [
+        {
+            "label": "ChatGPT",
+            "visitors": 30,
+            "page_views": 32,
+            "share": 100
+        },
+        {
+            "label": "Perplexity",
+            "visitors": 18,
+            "page_views": 20,
+            "share": 60
+        },
+        {
+            "label": "Claude",
+            "visitors": 4,
+            "page_views": 4,
+            "share": 13
+        }
+    ],
+    "campaigns": [
+        {
+            "label": "email",
+            "visitors": 11,
+            "page_views": 11,
+            "share": 100
+        },
+        {
+            "label": "spring",
+            "visitors": 10,
+            "page_views": 10,
+            "share": 91
+        },
+        {
+            "label": "social",
+            "visitors": 10,
+            "page_views": 10,
+            "share": 91
+        },
+        {
+            "label": "claude",
+            "visitors": 7,
+            "page_views": 7,
+            "share": 64
+        },
+        {
+            "label": "twitter",
+            "visitors": 7,
+            "page_views": 7,
+            "share": 64
+        },
+        {
+            "label": "ChatGPT",
+            "visitors": 5,
+            "page_views": 5,
+            "share": 45
+        },
+        {
+            "label": "launch",
+            "visitors": 3,
+            "page_views": 3,
+            "share": 27
+        },
+        {
+            "label": "newsletter",
+            "visitors": 3,
+            "page_views": 3,
+            "share": 27
+        },
+        {
+            "label": "twitter / email",
+            "visitors": 2,
+            "page_views": 2,
+            "share": 18
+        },
+        {
+            "label": "ChatGPT · spring",
+            "visitors": 1,
+            "page_views": 1,
+            "share": 9
+        }
+    ],
+    "countries": [
+        {
+            "label": "🇩🇪 Germany",
+            "visitors": 42,
+            "page_views": 48,
+            "share": 100,
+            "key": "DE"
+        },
+        {
+            "label": "🇺🇸 United States",
+            "visitors": 32,
+            "page_views": 37,
+            "share": 76,
+            "key": "US"
+        },
+        {
+            "label": "🇬🇧 United Kingdom",
+            "visitors": 31,
+            "page_views": 34,
+            "share": 74,
+            "key": "GB"
+        },
+        {
+            "label": "Unknown",
+            "visitors": 24,
+            "page_views": 25,
+            "share": 57,
+            "key": "unknown"
+        },
+        {
+            "label": "🇦🇹 Austria",
+            "visitors": 21,
+            "page_views": 24,
+            "share": 50,
+            "key": "AT"
+        },
+        {
+            "label": "Unknown",
+            "visitors": 18,
+            "page_views": 19,
+            "share": 43,
+            "key": "unknown"
+        },
+        {
+            "label": "🇨🇭 Switzerland",
+            "visitors": 17,
+            "page_views": 17,
+            "share": 40,
+            "key": "CH"
+        }
+    ],
+    "bots": {
+        "page_views": 18,
+        "categories": [
+            {
+                "category": "ai_training",
+                "label": "AI training",
+                "page_views": 5,
+                "share": 28
+            },
+            {
+                "category": "search_engine",
+                "label": "Search engines",
+                "page_views": 3,
+                "share": 17
+            },
+            {
+                "category": "other_bot",
+                "label": "Other bots",
+                "page_views": 10,
+                "share": 56
+            }
+        ],
+        "agents": [
+            {
+                "name": "Unidentified bots",
+                "category": "other_bot",
+                "page_views": 6,
+                "category_label": "Other bots",
+                "share": 100
+            },
+            {
+                "name": "ClaudeBot",
+                "category": "ai_training",
+                "page_views": 5,
+                "category_label": "AI training",
+                "share": 83
+            },
+            {
+                "name": "acme-bot",
+                "category": "other_bot",
+                "page_views": 4,
+                "category_label": "Other bots",
+                "share": 67
+            },
+            {
+                "name": "Googlebot",
+                "category": "search_engine",
+                "page_views": 3,
+                "category_label": "Search engines",
+                "share": 50
+            }
+        ]
+    },
+    "summary": {
+        "total_visitors": 124,
+        "average_daily_visitors": 17.7,
+        "peak_visitors": 28,
+        "peak_day": "Jun 15, 2026",
+        "page_views": 204,
+        "ai_visitors": 47,
+        "website_clicks": 18,
+        "searches": 127,
+        "clicks": 106,
+        "bot_page_views": 18,
+        "bot_share": 8
+    },
+    "empty_days": 1
+}

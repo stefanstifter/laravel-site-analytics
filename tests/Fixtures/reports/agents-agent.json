@@ -1,0 +1,314 @@
+{
+    "period": 365,
+    "agent": "GPTBot",
+    "category": null,
+    "hints": [],
+    "tableMissing": false,
+    "hasRequests": true,
+    "summary": {
+        "requests": 86,
+        "clients": 74,
+        "markdown_served": 12,
+        "markdown_not_served": 5,
+        "llms": 13,
+        "missing": 23
+    },
+    "days": [
+        {
+            "date": "2025-06-16",
+            "label": "Jun 16, 2025",
+            "requests": 3,
+            "clients": 3
+        },
+        {
+            "date": "2025-08-19",
+            "label": "Aug 19, 2025",
+            "requests": 9,
+            "clients": 8
+        },
+        {
+            "date": "2025-12-17",
+            "label": "Dec 17, 2025",
+            "requests": 3,
+            "clients": 3
+        },
+        {
+            "date": "2026-03-17",
+            "label": "Mar 17, 2026",
+            "requests": 5,
+            "clients": 5
+        },
+        {
+            "date": "2026-05-01",
+            "label": "May 1, 2026",
+            "requests": 3,
+            "clients": 3
+        },
+        {
+            "date": "2026-05-15",
+            "label": "May 15, 2026",
+            "requests": 4,
+            "clients": 4
+        },
+        {
+            "date": "2026-05-16",
+            "label": "May 16, 2026",
+            "requests": 3,
+            "clients": 3
+        },
+        {
+            "date": "2026-05-17",
+            "label": "May 17, 2026",
+            "requests": 6,
+            "clients": 5
+        },
+        {
+            "date": "2026-05-26",
+            "label": "May 26, 2026",
+            "requests": 2,
+            "clients": 2
+        },
+        {
+            "date": "2026-06-03",
+            "label": "Jun 3, 2026",
+            "requests": 4,
+            "clients": 4
+        },
+        {
+            "date": "2026-06-07",
+            "label": "Jun 7, 2026",
+            "requests": 5,
+            "clients": 5
+        },
+        {
+            "date": "2026-06-08",
+            "label": "Jun 8, 2026",
+            "requests": 6,
+            "clients": 4
+        },
+        {
+            "date": "2026-06-09",
+            "label": "Jun 9, 2026",
+            "requests": 4,
+            "clients": 3
+        },
+        {
+            "date": "2026-06-10",
+            "label": "Jun 10, 2026",
+            "requests": 5,
+            "clients": 4
+        },
+        {
+            "date": "2026-06-12",
+            "label": "Jun 12, 2026",
+            "requests": 5,
+            "clients": 4
+        },
+        {
+            "date": "2026-06-14",
+            "label": "Jun 14, 2026",
+            "requests": 7,
+            "clients": 5
+        },
+        {
+            "date": "2026-06-15",
+            "label": "Jun 15, 2026",
+            "requests": 12,
+            "clients": 9
+        }
+    ],
+    "chart": "ca056df0277b3ac677d7018a2d60a262628498e2",
+    "resources": [
+        {
+            "key": "markdown",
+            "label": "Markdown",
+            "requests": 26,
+            "statuses": "14 × 200 · 4 × 304 · 2 × 404 · 5 × 410 · 1 × 500",
+            "share": 100
+        },
+        {
+            "key": "page",
+            "label": "HTML pages",
+            "requests": 19,
+            "statuses": "7 × 200 · 1 × 304 · 3 × 404 · 4 × 410 · 4 × 500",
+            "share": 73
+        },
+        {
+            "key": "robots",
+            "label": "robots.txt",
+            "requests": 11,
+            "statuses": "4 × 200 · 5 × 304 · 1 × 404 · 1 × 410",
+            "share": 42
+        },
+        {
+            "key": "well_known",
+            "label": "well_known",
+            "requests": 10,
+            "statuses": "6 × 200 · 1 × 304 · 1 × 404 · 2 × 500",
+            "share": 38
+        },
+        {
+            "key": "sitemap",
+            "label": "Sitemap",
+            "requests": 7,
+            "statuses": "5 × 200 · 2 × 500",
+            "share": 27
+        },
+        {
+            "key": "llms",
+            "label": "llms.txt",
+            "requests": 7,
+            "statuses": "4 × 200 · 1 × 404 · 1 × 410 · 1 × 500",
+            "share": 27
+        },
+        {
+            "key": "llms_full",
+            "label": "llms-full.txt",
+            "requests": 6,
+            "statuses": "1 × 200 · 1 × 304 · 3 × 404 · 1 × 410",
+            "share": 23
+        }
+    ],
+    "agents": [
+        {
+            "key": "GPTBot",
+            "label": "GPTBot",
+            "category": "ai_training",
+            "category_label": "AI training",
+            "requests": 86,
+            "clients": 74,
+            "share": 100
+        }
+    ],
+    "categories": [
+        {
+            "category": "ai_training",
+            "label": "AI training",
+            "requests": 86,
+            "share": 100
+        }
+    ],
+    "markdownPages": [
+        {
+            "label": "/about.md",
+            "requests": 8,
+            "clients": 8,
+            "share": 100
+        },
+        {
+            "label": "/docs/1",
+            "requests": 8,
+            "clients": 8,
+            "share": 100
+        },
+        {
+            "label": "/gone.md",
+            "requests": 6,
+            "clients": 6,
+            "share": 75
+        },
+        {
+            "label": "/pricing.md",
+            "requests": 4,
+            "clients": 4,
+            "share": 50
+        }
+    ],
+    "markdownVia": {
+        "accept": 10,
+        "extension": 10
+    },
+    "missingFiles": [
+        {
+            "label": "/llms-full.txt",
+            "requests": 4,
+            "clients": 4,
+            "share": 100
+        },
+        {
+            "label": "/",
+            "requests": 3,
+            "clients": 3,
+            "share": 75
+        },
+        {
+            "label": "/about.md",
+            "requests": 2,
+            "clients": 2,
+            "share": 50
+        },
+        {
+            "label": "/docs/1",
+            "requests": 2,
+            "clients": 2,
+            "share": 50
+        },
+        {
+            "label": "/gone.md",
+            "requests": 2,
+            "clients": 2,
+            "share": 50
+        },
+        {
+            "label": "/llms.txt",
+            "requests": 2,
+            "clients": 2,
+            "share": 50
+        },
+        {
+            "label": "/pricing",
+            "requests": 2,
+            "clients": 2,
+            "share": 50
+        },
+        {
+            "label": "/pricing.md",
+            "requests": 2,
+            "clients": 2,
+            "share": 50
+        },
+        {
+            "label": "/robots.txt",
+            "requests": 2,
+            "clients": 2,
+            "share": 50
+        },
+        {
+            "label": "/.well-known/mcp.json",
+            "requests": 1,
+            "clients": 1,
+            "share": 25
+        }
+    ],
+    "pages": [
+        {
+            "label": "/",
+            "requests": 7,
+            "clients": 6,
+            "share": 100
+        },
+        {
+            "label": "/docs/1",
+            "requests": 7,
+            "clients": 7,
+            "share": 100
+        },
+        {
+            "label": "/pricing",
+            "requests": 4,
+            "clients": 4,
+            "share": 57
+        },
+        {
+            "label": "/about",
+            "requests": 1,
+            "clients": 1,
+            "share": 14
+        }
+    ],
+    "unidentified": {
+        "browser_like": 0,
+        "bots": []
+    },
+    "empty_days": 348
+}

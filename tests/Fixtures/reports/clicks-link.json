@@ -1,0 +1,196 @@
+{
+    "period": 365,
+    "hasClicks": true,
+    "grouped": false,
+    "group": null,
+    "link": "https://site2.example/x",
+    "linkDetails": {
+        "label": "Link 2 (new)",
+        "href": "https://site2.example/x",
+        "target_host": "site2.example"
+    },
+    "summary": {
+        "clicks": 29,
+        "visitors": 26,
+        "page_visitors": 197,
+        "click_rate": 13
+    },
+    "days": [
+        {
+            "date": "2025-06-16",
+            "label": "Jun 16, 2025",
+            "clicks": 2,
+            "visitors": 2
+        },
+        {
+            "date": "2025-08-19",
+            "label": "Aug 19, 2025",
+            "clicks": 1,
+            "visitors": 1
+        },
+        {
+            "date": "2026-03-17",
+            "label": "Mar 17, 2026",
+            "clicks": 3,
+            "visitors": 3
+        },
+        {
+            "date": "2026-05-01",
+            "label": "May 1, 2026",
+            "clicks": 2,
+            "visitors": 2
+        },
+        {
+            "date": "2026-05-15",
+            "label": "May 15, 2026",
+            "clicks": 2,
+            "visitors": 2
+        },
+        {
+            "date": "2026-05-17",
+            "label": "May 17, 2026",
+            "clicks": 2,
+            "visitors": 2
+        },
+        {
+            "date": "2026-06-03",
+            "label": "Jun 3, 2026",
+            "clicks": 1,
+            "visitors": 1
+        },
+        {
+            "date": "2026-06-07",
+            "label": "Jun 7, 2026",
+            "clicks": 3,
+            "visitors": 3
+        },
+        {
+            "date": "2026-06-08",
+            "label": "Jun 8, 2026",
+            "clicks": 2,
+            "visitors": 2
+        },
+        {
+            "date": "2026-06-12",
+            "label": "Jun 12, 2026",
+            "clicks": 2,
+            "visitors": 1
+        },
+        {
+            "date": "2026-06-13",
+            "label": "Jun 13, 2026",
+            "clicks": 3,
+            "visitors": 3
+        },
+        {
+            "date": "2026-06-14",
+            "label": "Jun 14, 2026",
+            "clicks": 2,
+            "visitors": 1
+        },
+        {
+            "date": "2026-06-15",
+            "label": "Jun 15, 2026",
+            "clicks": 4,
+            "visitors": 3
+        }
+    ],
+    "chart": "82a1dd8cf43e0769f74a12bc5d7659bef24d53fd",
+    "groups": [
+        {
+            "group": "Side projects",
+            "clicks": 9,
+            "visitors": 9,
+            "links": 1,
+            "share": 100
+        },
+        {
+            "group": "Hero",
+            "clicks": 9,
+            "visitors": 9,
+            "links": 1,
+            "share": 100
+        },
+        {
+            "group": "Footer",
+            "clicks": 6,
+            "visitors": 6,
+            "links": 1,
+            "share": 67
+        },
+        {
+            "group": null,
+            "clicks": 5,
+            "visitors": 4,
+            "links": 1,
+            "share": 56
+        }
+    ],
+    "links": [],
+    "pages": [
+        {
+            "uri": "/",
+            "clicks": 8,
+            "visitors": 8,
+            "page_visitors": 97,
+            "click_rate": 8
+        },
+        {
+            "uri": "/not-viewed",
+            "clicks": 8,
+            "visitors": 7,
+            "page_visitors": 0,
+            "click_rate": null
+        },
+        {
+            "uri": "/pricing",
+            "clicks": 5,
+            "visitors": 5,
+            "page_visitors": 34,
+            "click_rate": 15
+        },
+        {
+            "uri": "/about",
+            "clicks": 4,
+            "visitors": 4,
+            "page_visitors": 64,
+            "click_rate": 6
+        },
+        {
+            "uri": "/blog/a",
+            "clicks": 4,
+            "visitors": 4,
+            "page_visitors": 38,
+            "click_rate": 11
+        }
+    ],
+    "destinations": [],
+    "devices": [
+        {
+            "type": "phone",
+            "label": "Phone",
+            "clicks": 10,
+            "share": 34
+        },
+        {
+            "type": "other",
+            "label": "Other",
+            "clicks": 9,
+            "share": 31
+        },
+        {
+            "type": "tablet",
+            "label": "Tablet",
+            "clicks": 6,
+            "share": 21
+        },
+        {
+            "type": "desktop",
+            "label": "Desktop",
+            "clicks": 4,
+            "share": 14
+        }
+    ],
+    "linkLimit": 25,
+    "empty_days": 352
+}
