@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Stifter\SiteAnalytics\Models\AnalyticsEvent;
 use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
+use Stifter\SiteAnalytics\Reports\ReportCache;
 
 class SearchesController
 {
@@ -23,9 +24,20 @@ class SearchesController
      */
     private array $labels = [];
 
+    public function __construct(private readonly ReportCache $cache) {}
+
     public function __invoke(Request $request): View
     {
         $period = AnalyticsPeriod::fromRequest($request);
+
+        return view('site-analytics::searches', $this->cache->remember($request, 'searches', $period, [], fn (): array => $this->report($period)));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function report(AnalyticsPeriod $period): array
+    {
         $searches = fn (): Builder => AnalyticsEvent::query()
             ->where('name', AnalyticsEvent::SEARCH)
             ->whereBetween('created_at', [$period->startDate, $period->endDate]);
@@ -56,7 +68,7 @@ class SearchesController
 
         [$filterUsage, $combinations] = $this->filterStatistics($searches(), $grammar->wrap('properties->filters'));
 
-        return view('site-analytics::searches', [
+        return [
             'period' => $period->days,
             'summary' => [
                 'searches' => $total,
@@ -69,7 +81,7 @@ class SearchesController
             'filterUsage' => $filterUsage,
             'combinations' => $combinations,
             'termLimit' => self::TERM_LIMIT,
-        ]);
+        ];
     }
 
     /**

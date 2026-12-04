@@ -7,6 +7,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 ### Added
 
 - `page_views.retention_days` to delete old page views with `site-analytics:prune`, "Prune now" and the prune lottery. `null`, the default, keeps them as before.
+- Report pages that take longer than 250 ms to build are kept in the cache for five minutes (`reports.cache_seconds`, `reports.cache_slower_than`; `0` seconds switches it off). A cached page says from when its numbers are and has a Refresh link. Reports that build faster are never cached. While one request builds a report, others asking for the same one wait for it instead of running the same queries.
 - An `analytics_visitor_salts` table for the daily visitor salt. `cache:clear`, `optimize:clear` or a second server with its own cache no longer turn one visitor into two. Older salts are deleted when a new day starts. Run the migrations; until then the salt lives in the cache as before.
 - An index on `analytics_events` (`visitor`, `updated_at`), so recording a search no longer reads every stored search to find the one it continues. Run the migrations.
 

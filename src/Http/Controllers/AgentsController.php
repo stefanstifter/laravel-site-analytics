@@ -14,6 +14,7 @@ use Stifter\SiteAnalytics\Models\AgentRequest;
 use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
 use Stifter\SiteAnalytics\Reports\DailyChart;
 use Stifter\SiteAnalytics\Reports\Ranking;
+use Stifter\SiteAnalytics\Reports\ReportCache;
 
 /**
  * Which bots and AI agents fetch the machine-readable files, Markdown and pages, and what they ask for that does not exist.
@@ -28,7 +29,7 @@ final class AgentsController
      */
     public const UNIDENTIFIED_AGENT = '-';
 
-    public function __construct(private readonly AgentRecorder $recorder) {}
+    public function __construct(private readonly AgentRecorder $recorder, private readonly ReportCache $cache) {}
 
     public function __invoke(Request $request): View
     {
@@ -49,11 +50,28 @@ final class AgentsController
             return view('site-analytics::agents', [...$shared, 'hasRequests' => false]);
         }
 
+        return view('site-analytics::agents', [
+            ...$shared,
+            ...$this->cache->remember(
+                $request,
+                'agents',
+                $period,
+                [$shared['agent'], $shared['category']],
+                fn (): array => $this->report($period, $shared['agent'], $shared['category']),
+            ),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function report(AnalyticsPeriod $period, ?string $agent, ?string $category): array
+    {
         $requests = fn (): Builder => AgentRequest::query()
             ->whereBetween('created_at', [$period->startDate, $period->endDate])
-            ->when($shared['agent'] === self::UNIDENTIFIED_AGENT, fn (Builder $query) => $query->whereNull('agent'))
-            ->when($shared['agent'] !== null && $shared['agent'] !== self::UNIDENTIFIED_AGENT, fn (Builder $query) => $query->where('agent', $shared['agent']))
-            ->when($shared['category'] !== null, fn (Builder $query) => $query->where('category', $shared['category']));
+            ->when($agent === self::UNIDENTIFIED_AGENT, fn (Builder $query) => $query->whereNull('agent'))
+            ->when($agent !== null && $agent !== self::UNIDENTIFIED_AGENT, fn (Builder $query) => $query->where('agent', $agent))
+            ->when($category !== null, fn (Builder $query) => $query->where('category', $category));
 
         $totals = $requests()->toBase()
             ->selectRaw('COUNT(*) as requests')
@@ -66,8 +84,7 @@ final class AgentsController
 
         $days = $this->days($period, $requests());
 
-        return view('site-analytics::agents', [
-            ...$shared,
+        return [
             'hasRequests' => (int) $totals->requests > 0,
             'summary' => [
                 'requests' => (int) $totals->requests,
@@ -94,7 +111,7 @@ final class AgentsController
                 'browser_like' => $requests()->where('category', AgentRequest::UNIDENTIFIED)->count(),
                 'bots' => $this->ranked($requests()->where('category', Agent::OTHER_BOT)->toBase()->select('agent as label')->groupBy('agent')),
             ],
-        ]);
+        ];
     }
 
     /**

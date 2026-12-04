@@ -225,5 +225,7 @@
     "Unidentified (browser-like)": "Nicht erkannt (browserähnlich)",
     "Unidentified Clients": "Nicht erkannte Clients",
     "Which bots and AI agents fetch robots.txt, llms.txt, sitemaps, Markdown and pages, and what they look for that does not exist.": "Welche Bots und KI-Agenten robots.txt, llms.txt, Sitemaps, Markdown und Seiten abrufen, und wonach sie suchen, das es nicht gibt.",
-    "llms.txt Fetches": "llms.txt-Abrufe"
+    "llms.txt Fetches": "llms.txt-Abrufe",
+    "Numbers from :time.": "Zahlen von :time.",
+    "Refresh": "Aktualisieren"
 }

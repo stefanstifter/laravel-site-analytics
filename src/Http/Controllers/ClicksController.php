@@ -12,6 +12,7 @@ use Stifter\SiteAnalytics\Models\Click;
 use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
 use Stifter\SiteAnalytics\Reports\DailyChart;
 use Stifter\SiteAnalytics\Reports\Ranking;
+use Stifter\SiteAnalytics\Reports\ReportCache;
 
 /**
  * Which tracked links and buttons visitors click: all clicks, one group (?group=…, empty for ungrouped) or one link (?link=…).
@@ -21,6 +22,8 @@ final class ClicksController
     private const LINK_LIMIT = 25;
 
     private const LIST_LIMIT = 10;
+
+    public function __construct(private readonly ReportCache $cache) {}
 
     public function __invoke(Request $request): View
     {
@@ -33,6 +36,20 @@ final class ClicksController
             return view('site-analytics::clicks', ['period' => $period->days, 'hasClicks' => false]);
         }
 
+        return view('site-analytics::clicks', $this->cache->remember(
+            $request,
+            'clicks',
+            $period,
+            [$grouped, $group, $link],
+            fn (): array => $this->report($period, $grouped, $group, $link),
+        ));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function report(AnalyticsPeriod $period, bool $grouped, ?string $group, ?string $link): array
+    {
         $clicks = fn (): Builder => Click::query()
             ->whereBetween('created_at', [$period->startDate, $period->endDate])
             ->when($grouped, fn (Builder $query) => $query->inGroup($group))
@@ -45,7 +62,7 @@ final class ClicksController
             ->selectRaw('MAX(label) as label, MAX(href) as href, MAX(target_host) as target_host')
             ->first();
 
-        return view('site-analytics::clicks', [
+        return [
             'period' => $period->days,
             'hasClicks' => true,
             'grouped' => $grouped,
@@ -69,7 +86,7 @@ final class ClicksController
             'destinations' => $link === null ? $this->destinations($clicks()) : collect(),
             'devices' => $this->devices($clicks()),
             'linkLimit' => self::LINK_LIMIT,
-        ]);
+        ];
     }
 
     /**

@@ -165,6 +165,16 @@
     font-size: 0.875rem;
 }
 
+.sa-built-at {
+    margin-top: 0.5rem;
+    color: var(--sa-faint);
+    font-size: 0.8125rem;
+}
+
+.sa-built-at a {
+    color: var(--sa-muted);
+}
+
 .sa-content {
     display: grid;
     gap: 1.5rem;

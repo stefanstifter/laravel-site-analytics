@@ -84,6 +84,16 @@ return [
     ],
 
     /**
+     * A report page that took longer than "cache_slower_than" milliseconds to build is kept in the cache for "cache_seconds",
+     * so opening it again does not load the database again. The page then says from when its numbers are and offers to refresh them.
+     * Reports that build faster always show the latest numbers. Null or 0 seconds never caches.
+     */
+    'reports' => [
+        'cache_seconds' => env('ANALYTICS_REPORT_CACHE_SECONDS', 300),
+        'cache_slower_than' => 250,
+    ],
+
+    /**
      * Blade component the report pages render in, e.g. 'layouts.app'. It receives a "title" attribute and the page as its slot.
      * Null renders a standalone page. The reports bring their own styles, so the app needs no Tailwind or Flux setup.
      */

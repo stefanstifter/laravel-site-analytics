@@ -182,6 +182,15 @@ To add your own tab after Overview, Searches, Clicks and Agents, register a rout
 
 Build the page with `<x-site-analytics::layout>` and the `stats`, `stat`, `panel`, `ranked-list`, `bar` and `table` components so it fits in. Tracking only? Set `routes.enabled` to `false`.
 
+Every number is counted from the tables when you open a report. A report that takes longer than a quarter of a second to build is kept in your cache for five minutes, so opening it again, switching periods back and forth or a colleague looking at the same page does not run the queries again; the page then says from when its numbers are and has a Refresh link. Reports that build faster always show the latest numbers. Change the times, or switch the cache off with `0`, in `config/site-analytics.php`:
+
+```php
+'reports' => [
+    'cache_seconds' => env('ANALYTICS_REPORT_CACHE_SECONDS', 300),
+    'cache_slower_than' => 250,     // milliseconds
+],
+```
+
 ## Configuration
 
 The usual suspects in `config/site-analytics.php`: `enabled` (env `ANALYTICS_ENABLED`), `track_group`, `exclude`, `ignored_ips`, `ignore_robots`, `agents`, `ignore_authenticated`, `clicks`, plus route, layout, extra navigation, retention and `geoip` settings. Each one is documented in the file.

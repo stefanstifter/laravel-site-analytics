@@ -16,17 +16,29 @@ use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
 use Stifter\SiteAnalytics\Reports\Bots;
 use Stifter\SiteAnalytics\Reports\DailyChart;
 use Stifter\SiteAnalytics\Reports\Ranking;
+use Stifter\SiteAnalytics\Reports\ReportCache;
 
 class OverviewController
 {
     private const LIST_LIMIT = 10;
 
-    public function __construct(private readonly CountryDatabase $countryDatabase) {}
+    public function __construct(private readonly CountryDatabase $countryDatabase, private readonly ReportCache $cache) {}
 
     public function __invoke(Request $request): View
     {
         $period = AnalyticsPeriod::fromRequest($request);
 
+        return view('site-analytics::overview', [
+            ...$this->cache->remember($request, 'overview', $period, [], fn (): array => $this->report($period)),
+            'countryDatabase' => $this->countryDatabase->state(),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function report(AnalyticsPeriod $period): array
+    {
         $dailyRows = $period->humanPageViews()
             ->selectRaw('DATE(created_at) as day')
             ->selectRaw('COUNT(DISTINCT '.AnalyticsPeriod::VISITOR_SQL.') as visitors')
@@ -44,7 +56,7 @@ class OverviewController
         $bots = Bots::forPeriod($period);
         $aiReferrers = AiReferrers::forPeriod($period);
 
-        return view('site-analytics::overview', [
+        return [
             'period' => $period->days,
             'days' => $days,
             'chart' => DailyChart::build($days, 'visitors', fn (array $day): string => __(':visitors visitors · :views views', [
@@ -59,7 +71,6 @@ class OverviewController
             'campaigns' => $this->campaigns($period),
             'countries' => $this->ranked($period->humanPageViews()->select('country_code as label')->groupBy('country_code'))
                 ->map(fn (array $row): array => [...$row, 'key' => $row['label'] ?: 'unknown', 'label' => Country::label($row['label'] ?: null)]),
-            'countryDatabase' => $this->countryDatabase->state(),
             'bots' => $bots,
             'summary' => [
                 'total_visitors' => $days->sum('visitors'),
@@ -72,7 +83,7 @@ class OverviewController
                 ...$this->clickTotal($period),
                 ...$this->botTotal($bots['page_views'], $totalPageViews),
             ],
-        ]);
+        ];
     }
 
     /**
