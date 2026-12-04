@@ -133,6 +133,7 @@ How it works: a global middleware looks at the path, the `Accept` header and the
     'markdown' => true,
     'html_page_views' => true,
     'retention_days' => null,       // kept until deleted, like page views
+    'max_per_minute' => 120,        // rows one IP address can add per minute; null for no limit
 ],
 ```
 

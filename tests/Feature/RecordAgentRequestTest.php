@@ -257,6 +257,34 @@ class RecordAgentRequestTest extends TestCase
         $this->assertSame(1, AgentRequest::query()->count());
     }
 
+    public function test_one_ip_address_can_only_add_so_many_rows_per_minute(): void
+    {
+        config(['site-analytics.agents.max_per_minute' => 3]);
+
+        foreach (range(1, 5) as $i) {
+            $this->get("/missing-{$i}.md")->assertNotFound();
+        }
+        $this->assertSame(3, AgentRequest::query()->count());
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->get('/llms.txt')->assertOk();
+        $this->assertSame(4, AgentRequest::query()->count());
+
+        $this->travel(61)->seconds();
+        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])->get('/llms.txt')->assertOk();
+        $this->assertSame(5, AgentRequest::query()->count());
+    }
+
+    public function test_the_limit_per_ip_address_can_be_lifted(): void
+    {
+        config(['site-analytics.agents.max_per_minute' => null]);
+
+        foreach (range(1, 130) as $i) {
+            $this->get('/llms.txt')->assertOk();
+        }
+
+        $this->assertSame(130, AgentRequest::query()->count());
+    }
+
     public function test_retention_prunes_old_rows_only_when_configured(): void
     {
         AgentRequest::factory()->create(['created_at' => now()->subDays(400)]);

@@ -37,6 +37,7 @@ return [
      *   AI training; or a list of categories, e.g. add 'search_engine' and 'other_bot' to count every bot's page fetches here.
      * "track" is 'global' to also see requests no route answers (404s), a middleware group such as 'web', or null for routes
      * with the "site-analytics.agents" middleware only. "retention_days" null keeps rows until deleted, like page views.
+     * "max_per_minute" is the most rows one IP address can add per minute, so a flood cannot fill the table; null lifts it.
      * The same rules as for page views apply (exclude, ignored_ips, ignore_authenticated), except ignore_robots.
      * Files the web server or a CDN cache serves without Laravel, such as public/robots.txt, cannot be counted.
      *
@@ -53,6 +54,7 @@ return [
         'markdown' => true,
         'html_page_views' => true,
         'retention_days' => null,
+        'max_per_minute' => 120,
         'user_agents' => [],
         'ai_referrers' => [],
     ],

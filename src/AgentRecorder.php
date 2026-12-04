@@ -6,6 +6,7 @@ namespace Stifter\SiteAnalytics;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Stifter\SiteAnalytics\Detection\Agent;
@@ -172,6 +173,10 @@ final class AgentRecorder
         }
 
         try {
+            if ($this->isOverLimit($request)) {
+                return null;
+            }
+
             $agentRequest = AgentRequest::query()->create([
                 ...$attributes,
                 'visitor' => $this->visitorIdentifier->identify($request),
@@ -190,6 +195,28 @@ final class AgentRecorder
         PruneLottery::draw(fn (): int => $this->pruneExpired());
 
         return $agentRequest;
+    }
+
+    /**
+     * Whether this IP address has used up "agents.max_per_minute", so a flood of requests cannot fill the table.
+     */
+    private function isOverLimit(Request $request): bool
+    {
+        $limit = config('site-analytics.agents.max_per_minute', 120);
+
+        if (! is_numeric($limit) || (int) $limit < 1) {
+            return false;
+        }
+
+        $key = 'site-analytics-agents:'.sha1((string) $request->ip());
+
+        if (RateLimiter::tooManyAttempts($key, (int) $limit)) {
+            return true;
+        }
+
+        RateLimiter::hit($key, 60);
+
+        return false;
     }
 
     /**
