@@ -11,11 +11,14 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 ### Changed
 
 - Page views are written after the response is sent, so they add no queries to the page.
+- `SiteAnalytics::event()`, `search()` and `click()` never throw into your code. A failing write is reported and the call returns `null`.
+- The prune lottery deletes expired rows after the response is sent, not during the visitor's request.
 
 ### Fixed
 
 - A failing page view write (missing table, database down) is reported instead of turning the page into a 500.
 - Paths longer than 255 characters are cut instead of failing the write on MySQL.
+- A `prune_lottery` of `[0, 0]` no longer throws while recording an event.
 
 ## 0.5.0 - 2026-12-01
 

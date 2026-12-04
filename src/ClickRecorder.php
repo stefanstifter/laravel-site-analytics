@@ -12,7 +12,9 @@ use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
 use Stifter\SiteAnalytics\Models\Click;
 use Stifter\SiteAnalytics\Session\SessionHash;
 use Stifter\SiteAnalytics\Support\Host;
+use Stifter\SiteAnalytics\Support\PruneLottery;
 use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use Throwable;
 
 /**
  * Records clicks on tracked links and buttons, under the same rules as page views and events.
@@ -34,12 +36,23 @@ final class ClickRecorder
     ) {}
 
     /**
-     * Record a click.
+     * Record a click. Never throws: a failure is reported and null returned.
      *
      * @param  string|null  $href  Where the link goes, absolute or relative. Null for buttons.
      * @param  string|null  $page  The path of the page the click happened on. Defaults to the request's own path.
      */
     public function record(Request $request, string $label, ?string $group = null, ?string $href = null, ?string $page = null): ?Click
+    {
+        try {
+            return $this->store($request, $label, $group, $href, $page);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
+    }
+
+    private function store(Request $request, string $label, ?string $group, ?string $href, ?string $page): ?Click
     {
         $agent = UserAgent::fromRequest($request);
         $uri = $page === null ? $this->path($request, $request->getPathInfo()) : $this->path($request, $page);
@@ -63,7 +76,7 @@ final class ClickRecorder
             'country_code' => $this->countries->country($request->ip()),
         ]);
 
-        $this->pruneExpiredByLottery();
+        PruneLottery::draw(fn (): int => $this->pruneExpired());
 
         return $click;
     }
@@ -162,14 +175,5 @@ final class ClickRecorder
         $value = trim((string) preg_replace('/\s+/u', ' ', (string) $value));
 
         return $value === '' ? null : mb_substr($value, 0, $length);
-    }
-
-    private function pruneExpiredByLottery(): void
-    {
-        [$hits, $outOf] = config('site-analytics.prune_lottery', [1, 100]);
-
-        if (random_int(1, max(1, (int) $outOf)) <= (int) $hits) {
-            $this->pruneExpired();
-        }
     }
 }

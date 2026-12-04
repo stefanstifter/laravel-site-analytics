@@ -11,10 +11,13 @@ use Stifter\SiteAnalytics\Detection\UserAgent;
 use Stifter\SiteAnalytics\Models\AnalyticsEvent;
 use Stifter\SiteAnalytics\Models\Click;
 use Stifter\SiteAnalytics\Session\SessionHash;
+use Stifter\SiteAnalytics\Support\PruneLottery;
 use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
+use Throwable;
 
 /**
  * Records analytics events for real visitors, skipping crawlers and (by default) logged-in users.
+ * Recording never throws into the calling code: a failure is reported and the call returns null.
  */
 class EventRecorder
 {
@@ -56,6 +59,20 @@ class EventRecorder
      */
     public function record(Request $request, string $name, ?Model $subject = null, array $properties = []): ?AnalyticsEvent
     {
+        try {
+            return $this->store($request, $name, $subject, $properties);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $properties
+     */
+    private function store(Request $request, string $name, ?Model $subject, array $properties): ?AnalyticsEvent
+    {
         $agent = UserAgent::fromRequest($request);
 
         if (! $this->shouldTrack($request, $agent)) {
@@ -73,7 +90,7 @@ class EventRecorder
         $event->subject()->associate($subject);
         $event->save();
 
-        $this->pruneExpiredEventsByLottery();
+        PruneLottery::draw(fn (): int => $this->pruneExpiredEvents());
 
         return $event;
     }
@@ -86,6 +103,20 @@ class EventRecorder
      */
     public function recordSearch(Request $request, string $context, string $term, array $filters, int $results): ?AnalyticsEvent
     {
+        try {
+            return $this->storeSearch($request, $context, $term, $filters, $results);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function storeSearch(Request $request, string $context, string $term, array $filters, int $results): ?AnalyticsEvent
+    {
         if (! $this->shouldTrack($request)) {
             return null;
         }
@@ -93,7 +124,7 @@ class EventRecorder
         $properties = [
             'context' => $context,
             'term' => trim($term),
-            'filters' => collect($filters)->filter(fn (?string $value): bool => filled($value))->sortKeys()->all(),
+            'filters' => collect($filters)->filter(fn (mixed $value): bool => filled($value))->sortKeys()->all(),
             'results' => $results,
         ];
 
@@ -107,7 +138,7 @@ class EventRecorder
             return $previous;
         }
 
-        return $this->record($request, AnalyticsEvent::SEARCH, properties: $properties);
+        return $this->store($request, AnalyticsEvent::SEARCH, null, $properties);
     }
 
     /**
@@ -159,15 +190,6 @@ class EventRecorder
     private function currentRequest(): Request
     {
         return $this->container->make('request');
-    }
-
-    private function pruneExpiredEventsByLottery(): void
-    {
-        [$hits, $outOf] = config('site-analytics.prune_lottery', [1, 100]);
-
-        if (random_int(1, (int) $outOf) <= (int) $hits) {
-            $this->pruneExpiredEvents();
-        }
     }
 
     /**

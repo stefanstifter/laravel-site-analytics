@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use Stifter\SiteAnalytics\Detection\Agent;
 use Stifter\SiteAnalytics\Detection\UserAgent;
 use Stifter\SiteAnalytics\Models\AgentRequest;
+use Stifter\SiteAnalytics\Support\PruneLottery;
 use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -186,7 +187,7 @@ final class AgentRecorder
             return null;
         }
 
-        $this->pruneExpiredByLottery();
+        PruneLottery::draw(fn (): int => $this->pruneExpired());
 
         return $agentRequest;
     }
@@ -351,15 +352,6 @@ final class AgentRecorder
             return ! Schema::hasTable((new AgentRequest)->getTable());
         } catch (Throwable) {
             return true;
-        }
-    }
-
-    private function pruneExpiredByLottery(): void
-    {
-        [$hits, $outOf] = config('site-analytics.prune_lottery', [1, 100]);
-
-        if (random_int(1, max(1, (int) $outOf)) <= (int) $hits) {
-            $this->pruneExpired();
         }
     }
 }

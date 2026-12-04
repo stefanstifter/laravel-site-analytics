@@ -2,12 +2,16 @@
 
 namespace Stifter\SiteAnalytics\Tests\Feature;
 
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Store;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Stifter\SiteAnalytics\ClickRecorder;
 use Stifter\SiteAnalytics\EventRecorder;
 use Stifter\SiteAnalytics\Models\AnalyticsEvent;
 use Stifter\SiteAnalytics\Tests\TestCase;
@@ -97,6 +101,55 @@ class EventRecorderTest extends TestCase
         $this->assertNotNull($lookup);
         $plan = collect(DB::select('EXPLAIN QUERY PLAN '.$lookup->sql, $lookup->bindings))->pluck('detail')->implode(' ');
         $this->assertStringContainsString('analytics_events_visitor_updated_at_index', $plan);
+    }
+
+    public function test_a_failing_write_is_reported_and_never_thrown_into_the_calling_code(): void
+    {
+        Schema::drop('analytics_events');
+        Schema::drop('analytics_clicks');
+        $reported = 0;
+        $this->app->make(ExceptionHandler::class)->reportable(function (QueryException $exception) use (&$reported): void {
+            $reported++;
+        });
+        $request = $this->request(self::BROWSER_USER_AGENT);
+
+        $this->assertNull(app(EventRecorder::class)->record($request, AnalyticsEvent::OUTBOUND_CLICK));
+        $this->assertNull(app(EventRecorder::class)->recordSearch($request, 'listing', 'tra', [], 3));
+        $this->assertNull(app(ClickRecorder::class)->record($request, 'Hero CTA'));
+
+        $this->assertSame(3, $reported);
+    }
+
+    public function test_filter_values_that_are_not_strings_do_not_break_a_search(): void
+    {
+        $event = app(EventRecorder::class)->recordSearch($this->request(self::BROWSER_USER_AGENT), 'listing', 'tra', ['year' => 2026, 'month' => null], 3);
+
+        $this->assertSame(['year' => 2026], $event?->properties['filters']);
+    }
+
+    public function test_a_prune_lottery_of_zero_out_of_zero_never_prunes_and_never_throws(): void
+    {
+        config(['site-analytics.prune_lottery' => [0, 0], 'site-analytics.retention_days' => ['search' => 30]]);
+        $expired = AnalyticsEvent::factory()->create(['name' => AnalyticsEvent::SEARCH, 'created_at' => now()->subDays(31)]);
+
+        $this->assertNotNull(app(EventRecorder::class)->recordSearch($this->request(self::BROWSER_USER_AGENT), 'listing', 'tra', [], 3));
+        $this->app->terminate();
+
+        $this->assertModelExists($expired);
+    }
+
+    public function test_expired_events_are_pruned_by_lottery_only_after_the_response(): void
+    {
+        config(['site-analytics.prune_lottery' => [1, 1], 'site-analytics.retention_days' => ['search' => 30]]);
+        $expired = AnalyticsEvent::factory()->create(['name' => AnalyticsEvent::SEARCH, 'created_at' => now()->subDays(31)]);
+
+        app(EventRecorder::class)->recordSearch($this->request(self::BROWSER_USER_AGENT), 'listing', 'tra', [], 3);
+        $this->assertModelExists($expired);
+
+        $this->app->terminate();
+
+        $this->assertModelMissing($expired);
+        $this->assertSame(1, AnalyticsEvent::query()->count());
     }
 
     private function request(string $userAgent): Request
