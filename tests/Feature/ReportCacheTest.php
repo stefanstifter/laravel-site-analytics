@@ -193,7 +193,9 @@ class ReportCacheTest extends TestCase
             $queries += (int) (preg_match('/'.implode('|', self::TABLES).'/', $query->sql) === 1);
         });
 
-        return fn (): int => $queries;
+        return function () use (&$queries): int {
+            return $queries;
+        };
     }
 
     /**
