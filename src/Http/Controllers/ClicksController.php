@@ -11,6 +11,7 @@ use Illuminate\View\View;
 use Stifter\SiteAnalytics\Models\Click;
 use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
 use Stifter\SiteAnalytics\Reports\DailyChart;
+use Stifter\SiteAnalytics\Reports\Ranking;
 
 /**
  * Which tracked links and buttons visitors click: all clicks, one group (?group=…, empty for ungrouped) or one link (?link=…).
@@ -21,21 +22,12 @@ final class ClicksController
 
     private const LIST_LIMIT = 10;
 
-    /**
-     * @var array<string, string>
-     */
-    private const DEVICE_LABELS = [
-        'desktop' => 'Desktop',
-        'phone' => 'Phone',
-        'tablet' => 'Tablet',
-    ];
-
     public function __invoke(Request $request): View
     {
         $period = AnalyticsPeriod::fromRequest($request);
         $grouped = $request->query->has('group');
-        $group = $grouped ? ($this->stringQuery($request, 'group') ?: null) : null;
-        $link = $this->stringQuery($request, 'link') ?: null;
+        $group = $grouped ? (AnalyticsPeriod::filter($request, 'group') ?: null) : null;
+        $link = AnalyticsPeriod::filter($request, 'link') ?: null;
 
         if (! Click::query()->exists()) {
             return view('site-analytics::clicks', ['period' => $period->days, 'hasClicks' => false]);
@@ -96,12 +88,12 @@ final class ClicksController
             ->limit(self::LINK_LIMIT)
             ->get();
 
-        return $this->withShare($rows->map(fn (object $row): array => [
+        return Ranking::withShare($rows->map(fn (object $row): array => [
             'group' => $row->group_name,
             'clicks' => (int) $row->clicks,
             'visitors' => (int) $row->visitors,
             'links' => (int) $row->links,
-        ]));
+        ]), 'clicks');
     }
 
     /**
@@ -122,7 +114,7 @@ final class ClicksController
             ->limit(self::LINK_LIMIT)
             ->get();
 
-        return $this->withShare($rows->map(fn (object $row): array => [
+        return Ranking::withShare($rows->map(fn (object $row): array => [
             'key' => (string) $row->link_key,
             'label' => (string) $row->label,
             'href' => $row->href,
@@ -130,7 +122,7 @@ final class ClicksController
             'group' => $row->group_name ?? null,
             'clicks' => (int) $row->clicks,
             'visitors' => (int) $row->visitors,
-        ]));
+        ]), 'clicks');
     }
 
     /**
@@ -185,11 +177,11 @@ final class ClicksController
             ->limit(self::LIST_LIMIT)
             ->get();
 
-        return $this->withShare($rows->map(fn (object $row): array => [
+        return Ranking::withShare($rows->map(fn (object $row): array => [
             'host' => (string) $row->target_host,
             'clicks' => (int) $row->clicks,
             'visitors' => (int) $row->visitors,
-        ]));
+        ]), 'clicks');
     }
 
     /**
@@ -200,25 +192,7 @@ final class ClicksController
      */
     private function devices(Builder $clicks): Collection
     {
-        $byType = $clicks->toBase()
-            ->select('device')
-            ->selectRaw('COUNT(*) as clicks')
-            ->groupBy('device')
-            ->get()
-            ->groupBy(fn (object $row): string => array_key_exists((string) $row->device, self::DEVICE_LABELS) ? $row->device : 'other')
-            ->map(fn (Collection $rows): int => (int) $rows->sum('clicks'));
-
-        $total = max(1, $byType->sum());
-
-        return $byType
-            ->map(fn (int $clicks, string $type): array => [
-                'type' => $type,
-                'label' => __(self::DEVICE_LABELS[$type] ?? 'Other'),
-                'clicks' => $clicks,
-                'share' => (int) round($clicks / $total * 100),
-            ])
-            ->sortByDesc('clicks')
-            ->values();
+        return Ranking::byDeviceType($clicks->toBase()->select('device')->selectRaw('COUNT(*) as clicks')->groupBy('device')->get(), 'clicks');
     }
 
     /**
@@ -235,17 +209,10 @@ final class ClicksController
             ->get()
             ->keyBy('day');
 
-        return collect(range(0, $period->days - 1))->map(function (int $offset) use ($period, $rows): array {
-            $date = $period->startDate->addDays($offset);
-            $row = $rows->get($date->toDateString());
-
-            return [
-                'date' => $date->toDateString(),
-                'label' => $date->locale(app()->getLocale())->translatedFormat(__('M j, Y')),
-                'clicks' => (int) ($row->clicks ?? 0),
-                'visitors' => (int) ($row->visitors ?? 0),
-            ];
-        });
+        return $period->eachDay(fn (string $date): array => [
+            'clicks' => (int) ($rows->get($date)->clicks ?? 0),
+            'visitors' => (int) ($rows->get($date)->visitors ?? 0),
+        ]);
     }
 
     /**
@@ -265,27 +232,5 @@ final class ClicksController
     private function rate(int $visitors, int $pageVisitors): ?int
     {
         return $pageVisitors > 0 ? min(100, (int) round($visitors / $pageVisitors * 100)) : null;
-    }
-
-    /**
-     * Add each row's bar width relative to the most clicked row.
-     *
-     * @template T of array{clicks: int}
-     *
-     * @param  Collection<int, T>  $rows
-     * @return Collection<int, T&array{share: int}>
-     */
-    private function withShare(Collection $rows): Collection
-    {
-        $top = max(1, (int) $rows->max('clicks'));
-
-        return $rows->map(fn (array $row): array => [...$row, 'share' => (int) round($row['clicks'] / $top * 100)]);
-    }
-
-    private function stringQuery(Request $request, string $key): string
-    {
-        $value = $request->query($key);
-
-        return is_string($value) ? $value : '';
     }
 }

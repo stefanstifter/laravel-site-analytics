@@ -13,6 +13,7 @@ use Stifter\SiteAnalytics\Detection\Agent;
 use Stifter\SiteAnalytics\Models\AgentRequest;
 use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
 use Stifter\SiteAnalytics\Reports\DailyChart;
+use Stifter\SiteAnalytics\Reports\Ranking;
 
 /**
  * Which bots and AI agents fetch the machine-readable files, Markdown and pages, and what they ask for that does not exist.
@@ -32,8 +33,8 @@ final class AgentsController
     public function __invoke(Request $request): View
     {
         $period = AnalyticsPeriod::fromRequest($request);
-        $agent = $this->stringQuery($request, 'agent');
-        $category = $this->stringQuery($request, 'category');
+        $agent = AnalyticsPeriod::filter($request, 'agent');
+        $category = AnalyticsPeriod::filter($request, 'category');
         $tableMissing = $this->recorder->tableIsMissing();
 
         $shared = [
@@ -119,7 +120,7 @@ final class AgentsController
             ->sortBy([['requests', 'desc'], ['label', 'asc']])
             ->values();
 
-        return $this->withShare($rows);
+        return Ranking::withShare($rows, 'requests');
     }
 
     /**
@@ -147,7 +148,7 @@ final class AgentsController
                 'clients' => (int) $row->clients,
             ]);
 
-        return $this->withShare($rows);
+        return Ranking::withShare($rows, 'requests');
     }
 
     /**
@@ -201,7 +202,7 @@ final class AgentsController
                 'clients' => (int) $row->clients,
             ]);
 
-        return $this->withShare($rows);
+        return Ranking::withShare($rows, 'requests');
     }
 
     /**
@@ -218,17 +219,10 @@ final class AgentsController
             ->get()
             ->keyBy('day');
 
-        return collect(range(0, $period->days - 1))->map(function (int $offset) use ($period, $rows): array {
-            $date = $period->startDate->addDays($offset);
-            $row = $rows->get($date->toDateString());
-
-            return [
-                'date' => $date->toDateString(),
-                'label' => $date->locale(app()->getLocale())->translatedFormat(__('M j, Y')),
-                'requests' => (int) ($row->requests ?? 0),
-                'clients' => (int) ($row->clients ?? 0),
-            ];
-        });
+        return $period->eachDay(fn (string $date): array => [
+            'requests' => (int) ($rows->get($date)->requests ?? 0),
+            'clients' => (int) ($rows->get($date)->clients ?? 0),
+        ]);
     }
 
     /**
@@ -251,27 +245,5 @@ final class AgentsController
     private function categoryLabel(string $category): string
     {
         return $category === AgentRequest::UNIDENTIFIED ? __('Unidentified (browser-like)') : Agent::categoryLabel($category);
-    }
-
-    /**
-     * Add each row's bar width relative to the row with the most requests.
-     *
-     * @template T of array{requests: int}
-     *
-     * @param  Collection<int, T>  $rows
-     * @return Collection<int, T&array{share: int}>
-     */
-    private function withShare(Collection $rows): Collection
-    {
-        $top = max(1, (int) $rows->max('requests'));
-
-        return $rows->map(fn (array $row): array => [...$row, 'share' => (int) round($row['requests'] / $top * 100)]);
-    }
-
-    private function stringQuery(Request $request, string $key): string
-    {
-        $value = $request->query($key);
-
-        return is_string($value) ? $value : '';
     }
 }

@@ -15,18 +15,10 @@ use Stifter\SiteAnalytics\Reports\AiReferrers;
 use Stifter\SiteAnalytics\Reports\AnalyticsPeriod;
 use Stifter\SiteAnalytics\Reports\Bots;
 use Stifter\SiteAnalytics\Reports\DailyChart;
+use Stifter\SiteAnalytics\Reports\Ranking;
 
 class OverviewController
 {
-    /**
-     * @var array<string, string>
-     */
-    private const DEVICE_LABELS = [
-        'desktop' => 'Desktop',
-        'phone' => 'Phone',
-        'tablet' => 'Tablet',
-    ];
-
     private const LIST_LIMIT = 10;
 
     public function __construct(private readonly CountryDatabase $countryDatabase) {}
@@ -101,14 +93,11 @@ class OverviewController
             ->toBase()
             ->get();
 
-        $topVisitors = max(1, (int) $rows->max('visitors'));
-
-        return $rows->map(fn (object $row): array => [
+        return Ranking::withShare($rows->map(fn (object $row): array => [
             'label' => (string) $row->label,
             'visitors' => (int) $row->visitors,
             'page_views' => (int) $row->page_views,
-            'share' => (int) round($row->visitors / $topVisitors * 100),
-        ]);
+        ]), 'visitors');
     }
 
     /**
@@ -133,17 +122,14 @@ class OverviewController
             ->toBase()
             ->get();
 
-        $topVisitors = max(1, (int) $rows->max('visitors'));
-
-        return $rows->map(fn (object $row): array => [
+        return Ranking::withShare($rows->map(fn (object $row): array => [
             'label' => collect([
                 collect([$row->utm_source, $row->utm_medium])->filter()->implode(' / '),
                 $row->utm_campaign,
             ])->filter()->implode(' · '),
             'visitors' => (int) $row->visitors,
             'page_views' => (int) $row->page_views,
-            'share' => (int) round($row->visitors / $topVisitors * 100),
-        ]);
+        ]), 'visitors');
     }
 
     /**
@@ -210,25 +196,12 @@ class OverviewController
      */
     private function devices(AnalyticsPeriod $period): Collection
     {
-        $visitorsByType = $period->humanPageViews()
-            ->selectRaw('device')
+        return Ranking::byDeviceType($period->humanPageViews()
+            ->toBase()
+            ->select('device')
             ->selectRaw('COUNT(DISTINCT '.AnalyticsPeriod::VISITOR_SQL.') as visitors')
             ->groupBy('device')
-            ->get()
-            ->groupBy(fn (PageView $row): string => array_key_exists((string) $row->device, self::DEVICE_LABELS) ? $row->device : 'other')
-            ->map(fn (Collection $rows): int => (int) $rows->sum('visitors'));
-
-        $totalVisitors = $visitorsByType->sum();
-
-        return $visitorsByType
-            ->map(fn (int $visitors, string $type): array => [
-                'type' => $type,
-                'label' => __(self::DEVICE_LABELS[$type] ?? 'Other'),
-                'visitors' => $visitors,
-                'share' => $totalVisitors > 0 ? (int) round($visitors / $totalVisitors * 100) : 0,
-            ])
-            ->sortByDesc('visitors')
-            ->values();
+            ->get(), 'visitors');
     }
 
     /**
@@ -237,15 +210,11 @@ class OverviewController
      */
     private function days(AnalyticsPeriod $period, Collection $dailyRows): Collection
     {
-        return collect(range(0, $period->days - 1))->map(function (int $offset) use ($period, $dailyRows): array {
-            $date = $period->startDate->addDays($offset);
-            $dateKey = $date->toDateString();
-            $row = $dailyRows->get($dateKey);
+        return $period->eachDay(function (string $date) use ($dailyRows): array {
+            $row = $dailyRows->get($date);
             $visitors = (int) ($row?->visitors ?? 0);
 
             return [
-                'date' => $dateKey,
-                'label' => $date->locale(app()->getLocale())->translatedFormat(__('M j, Y')),
                 'visitors' => $visitors,
                 'page_views' => (int) ($row?->page_views ?? 0),
                 'mobile_share' => $visitors > 0 ? (int) round((int) $row->mobile_visitors / $visitors * 100) : null,

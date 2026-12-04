@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Stifter\SiteAnalytics\Reports;
 
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Stifter\SiteAnalytics\Models\PageView;
 
 /**
@@ -53,6 +55,37 @@ final class AnalyticsPeriod
         $today = CarbonImmutable::today();
 
         return new self($days, $today->subDays($days - 1)->startOfDay(), $today->endOfDay());
+    }
+
+    /**
+     * A query parameter that filters a report, or an empty string when it is missing or not a string.
+     */
+    public static function filter(Request $request, string $key): string
+    {
+        $value = $request->query($key);
+
+        return is_string($value) ? $value : '';
+    }
+
+    /**
+     * One entry for every day of the period, oldest first: the date, its label and what $values returns for it.
+     *
+     * @template T of array<string, mixed>
+     *
+     * @param  Closure(string): T  $values  Receives the date as Y-m-d.
+     * @return Collection<int, T&array{date: string, label: string}>
+     */
+    public function eachDay(Closure $values): Collection
+    {
+        return collect(range(0, $this->days - 1))->map(function (int $offset) use ($values): array {
+            $date = $this->startDate->addDays($offset);
+
+            return [
+                'date' => $date->toDateString(),
+                'label' => $date->locale(app()->getLocale())->translatedFormat(__('M j, Y')),
+                ...$values($date->toDateString()),
+            ];
+        });
     }
 
     /**
