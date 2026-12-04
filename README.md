@@ -82,7 +82,7 @@ Every link and button inside a `data-track-group` counts. Labels are the `data-t
 
 The Clicks tab shows clicks per day, groups, the top links, other sites, devices, and each page's click rate: the share of its visitors who clicked. Click a group or link to see only its clicks.
 
-How it works: one click listener sends `group`, `label`, `href` and the page path with `navigator.sendBeacon` to `POST /site-analytics/clicks`. That route runs in the `web` group, without CSRF (beacons can't send the token and cached pages would carry stale ones), limited to 60 clicks per minute per IP. Bots, `ignored_ips`, `exclude`d pages and, by default, logged-in users are not recorded, and for them the script isn't even rendered. Links within your site are stored as paths, so `https://`, `http://` and `www.` variants count as one link. Clicks are kept for `clicks.retention_days` (365).
+How it works: one click listener sends `group`, `label`, `href` and the page path with `navigator.sendBeacon` to `POST /site-analytics/clicks`. That route runs in the `web` group, without CSRF (beacons can't send the token and cached pages would carry stale ones), limited to 60 clicks per minute per IP. Beacons a browser sends from another site are rejected. Bots, `ignored_ips`, `exclude`d pages and, by default, logged-in users are not recorded, and for them the script isn't even rendered. Links within your site are stored as paths, so `https://`, `http://` and `www.` variants count as one link. Clicks are kept for `clicks.retention_days` (365).
 
 The script takes your CSP nonce with `nonce="…"`, and uses Vite's nonce when one is set. For clicks the browser can't see, such as a redirect route, record them from PHP:
 

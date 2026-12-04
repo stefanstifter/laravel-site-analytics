@@ -144,6 +144,25 @@ class RecordClickTest extends TestCase
         $this->assertSame(0, Click::query()->count());
     }
 
+    public function test_beacons_a_browser_sends_from_another_site_are_rejected(): void
+    {
+        $this->withHeader('Sec-Fetch-Site', 'cross-site')->click(['label' => 'Link', 'page' => '/'])->assertForbidden();
+        $this->withHeader('Sec-Fetch-Site', 'same-site')->click(['label' => 'Link', 'page' => '/'])->assertForbidden();
+        $this->flushHeaders()->withHeader('Origin', 'https://evil.example')->click(['label' => 'Link', 'page' => '/'])->assertForbidden();
+        $this->flushHeaders()->withHeader('Origin', 'null')->click(['label' => 'Link', 'page' => '/'])->assertForbidden();
+
+        $this->assertSame(0, Click::query()->count());
+    }
+
+    public function test_beacons_from_the_site_itself_are_recorded(): void
+    {
+        $this->withHeader('Sec-Fetch-Site', 'same-origin')->withHeader('Origin', 'https://evil.example')->click(['label' => 'One', 'page' => '/'])->assertNoContent();
+        $this->flushHeaders()->withHeader('Origin', 'http://www.localhost')->click(['label' => 'Two', 'page' => '/'])->assertNoContent();
+        $this->flushHeaders()->click(['label' => 'Three', 'page' => '/'])->assertNoContent();
+
+        $this->assertSame(['One', 'Two', 'Three'], Click::query()->orderBy('id')->pluck('label')->all());
+    }
+
     public function test_it_needs_no_csrf_token(): void
     {
         $this->click(['label' => 'Link', 'page' => '/'])->assertNoContent();

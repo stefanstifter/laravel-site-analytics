@@ -13,6 +13,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 - Page views are written after the response is sent, so they add no queries to the page.
 - `SiteAnalytics::event()`, `search()` and `click()` never throw into your code. A failing write is reported and the call returns `null`.
 - The prune lottery deletes expired rows after the response is sent, not during the visitor's request.
+- `POST /site-analytics/clicks` answers 403 to beacons a browser sends from another site (`Sec-Fetch-Site` other than `same-origin`, or a foreign `Origin`).
 
 ### Fixed
 
