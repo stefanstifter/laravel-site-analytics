@@ -5,6 +5,7 @@ namespace Stifter\SiteAnalytics\Tests\Feature;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Stifter\SiteAnalytics\Models\AnalyticsEvent;
@@ -138,6 +139,35 @@ class ReportPagesTest extends TestCase
             ->assertSee('data-term="alps"', false)
             ->assertSee('sa-badge', false)
             ->assertSee('data-filter-value="Europe"', false);
+    }
+
+    public function test_the_searches_page_counts_in_the_database_and_loads_no_search_into_memory(): void
+    {
+        $search = fn (int $number): array => [
+            'name' => AnalyticsEvent::SEARCH,
+            'visitor' => 'visitor-'.($number % 7),
+            'properties' => json_encode(['context' => 'listing', 'term' => 'term '.($number % 5), 'filters' => ['region' => $number % 2 === 0 ? 'europe' : 'alps'], 'results' => $number % 3]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+        AnalyticsEvent::query()->insert(array_map($search, range(1, 1200)));
+
+        $loaded = 0;
+        AnalyticsEvent::retrieved(function () use (&$loaded): void {
+            $loaded++;
+        });
+        $queries = 0;
+        DB::listen(function ($query) use (&$queries): void {
+            $queries += (int) str_contains($query->sql, 'analytics_events');
+        });
+
+        $data = $this->get('/dashboard/analytics/searches')->assertOk()->original->getData();
+
+        $this->assertSame(0, $loaded);
+        $this->assertSame(3, $queries);
+        $this->assertSame(['searches' => 1200, 'searchers' => 7, 'without_results' => 400, 'without_results_share' => 33], $data['summary']);
+        $this->assertSame(['Alps' => 600, 'Europe' => 600], $data['filterUsage']['region']['values']->pluck('searches', 'label')->all());
+        $this->assertSame([['label' => 'Region: Alps', 'searches' => 600], ['label' => 'Region: Europe', 'searches' => 600]], $data['combinations']->all());
     }
 
     public function test_on_postgresql_the_searches_page_compares_the_result_count_as_a_number(): void

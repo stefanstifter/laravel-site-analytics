@@ -32,32 +32,30 @@ class SearchesController
             : $grammar->wrap('properties->results');
         $withoutResultsSql = 'SUM(CASE WHEN '.$resultsSql.' = 0 THEN 1 ELSE 0 END)';
 
-        $totals = $searches()
-            ->selectRaw('COUNT(*) as searches')
-            ->selectRaw('COUNT(DISTINCT '.AnalyticsPeriod::VISITOR_SQL.') as searchers')
-            ->selectRaw($withoutResultsSql.' as without_results')
-            ->toBase()
-            ->first();
-
-        $terms = $searches()
+        // One pass groups the searches by term, the empty term included, so the totals need no pass of their own.
+        $groups = $searches()
             ->selectRaw($termSql.' as term')
             ->selectRaw('COUNT(*) as searches')
             ->selectRaw('COUNT(DISTINCT '.AnalyticsPeriod::VISITOR_SQL.') as searchers')
             ->selectRaw($withoutResultsSql.' as without_results')
-            ->whereRaw($termSql." <> ''")
             ->groupByRaw($termSql)
             ->toBase()
             ->get();
 
-        [$filterUsage, $combinations] = $this->filterStatistics($searches());
+        $terms = $groups->filter(fn (object $row): bool => $row->term !== null && $row->term !== '')->values();
+        $total = (int) $groups->sum('searches');
+        $withoutResults = (int) $groups->sum('without_results');
+        $searchers = (int) $searches()->selectRaw('COUNT(DISTINCT '.AnalyticsPeriod::VISITOR_SQL.') as total')->toBase()->value('total');
+
+        [$filterUsage, $combinations] = $this->filterStatistics($searches(), $grammar->wrap('properties->filters'));
 
         return view('site-analytics::searches', [
             'period' => $period->days,
             'summary' => [
-                'searches' => (int) $totals->searches,
-                'searchers' => (int) $totals->searchers,
-                'without_results' => (int) $totals->without_results,
-                'without_results_share' => $totals->searches > 0 ? (int) round($totals->without_results / $totals->searches * 100) : null,
+                'searches' => $total,
+                'searchers' => $searchers,
+                'without_results' => $withoutResults,
+                'without_results_share' => $total > 0 ? (int) round($withoutResults / $total * 100) : null,
             ],
             'topTerms' => $terms->sortBy([['searches', 'desc'], ['term', 'asc']])->take(self::TERM_LIMIT)->values(),
             'termsWithoutResults' => $terms->where('without_results', '>', 0)->sortBy([['without_results', 'desc'], ['term', 'asc']])->take(self::TERM_LIMIT)->values(),
@@ -68,31 +66,43 @@ class SearchesController
     }
 
     /**
-     * Count how often each filter value and each combination of filters was used.
+     * Count how often each filter value and each combination of filters was used. The database groups the searches by their filters,
+     * so only one row per distinct set of filters is read, in the order the sets were first used.
      *
      * @param  Builder<AnalyticsEvent>  $searches
+     * @param  string  $filtersSql  The SQL expression for the filters of a search, as JSON text.
      * @return array{0: Collection<string, array{label: string, total: int, values: Collection<int, array{label: string, searches: int, share: int}>}>, 1: Collection<int, array{label: string, searches: int}>}
      */
-    private function filterStatistics(Builder $searches): array
+    private function filterStatistics(Builder $searches, string $filtersSql): array
     {
         $valueCounts = [];
         $combinationCounts = [];
 
-        foreach ($searches->select(['id', 'properties'])->lazyById(1000) as $search) {
-            $filters = $search->properties['filters'] ?? [];
+        $rows = $searches
+            ->selectRaw($filtersSql.' as filters')
+            ->selectRaw('COUNT(*) as searches')
+            ->selectRaw('MIN(id) as first_id')
+            ->groupByRaw($filtersSql)
+            ->orderBy('first_id')
+            ->toBase()
+            ->cursor();
 
-            if ($filters === []) {
+        foreach ($rows as $row) {
+            $filters = is_string($row->filters) ? json_decode($row->filters, true) : null;
+            $count = (int) $row->searches;
+
+            if (! is_array($filters) || $filters === []) {
                 continue;
             }
 
             foreach ($filters as $name => $value) {
-                $valueCounts[$name][$value] = ($valueCounts[$name][$value] ?? 0) + 1;
+                $valueCounts[$name][$value] = ($valueCounts[$name][$value] ?? 0) + $count;
             }
 
             $combination = collect($filters)
                 ->map(fn (int|string $value, int|string $name): string => $this->label($name).': '.$this->label($value))
                 ->implode(' · ');
-            $combinationCounts[$combination] = ($combinationCounts[$combination] ?? 0) + 1;
+            $combinationCounts[$combination] = ($combinationCounts[$combination] ?? 0) + $count;
         }
 
         $filterUsage = collect($valueCounts)
