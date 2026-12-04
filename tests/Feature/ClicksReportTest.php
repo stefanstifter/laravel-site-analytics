@@ -68,6 +68,18 @@ class ClicksReportTest extends TestCase
         $this->assertMatchesRegularExpression('/data-tab="admin\.analytics\.clicks"\s+aria-current="page"/', $response->getContent());
     }
 
+    public function test_groups_and_links_with_the_same_clicks_are_ordered_by_name(): void
+    {
+        foreach (['Footer', 'Hero', 'Aside'] as $group) {
+            Click::factory()->create(['group_name' => $group, 'label' => 'Contact', 'href' => '/contact', 'target_host' => null]);
+        }
+
+        $data = $this->get(self::URL)->assertOk()->original->getData();
+
+        $this->assertSame(['Aside', 'Footer', 'Hero'], $data['groups']->pluck('group')->all());
+        $this->assertSame(['Aside', 'Footer', 'Hero'], $data['links']->pluck('group')->all());
+    }
+
     public function test_a_group_shows_only_its_links(): void
     {
         $this->seedSideProjects();

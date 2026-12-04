@@ -208,7 +208,7 @@
             "label": "Link 2 (new)",
             "href": "https://site2.example/x",
             "target_host": "site2.example",
-            "group": "Side projects",
+            "group": "Hero",
             "clicks": 9,
             "visitors": 9,
             "share": 64
@@ -218,7 +218,7 @@
             "label": "Link 2 (new)",
             "href": "https://site2.example/x",
             "target_host": "site2.example",
-            "group": "Hero",
+            "group": "Side projects",
             "clicks": 9,
             "visitors": 9,
             "share": 64
@@ -248,7 +248,7 @@
             "label": "Button 5",
             "href": null,
             "target_host": null,
-            "group": "Hero",
+            "group": "Footer",
             "clicks": 8,
             "visitors": 8,
             "share": 57
@@ -258,7 +258,7 @@
             "label": "Button 5",
             "href": null,
             "target_host": null,
-            "group": "Footer",
+            "group": "Hero",
             "clicks": 8,
             "visitors": 8,
             "share": 57
@@ -298,9 +298,9 @@
             "label": "Link 7 (new)",
             "href": "/page-7",
             "target_host": null,
-            "group": "Hero",
+            "group": null,
             "clicks": 6,
-            "visitors": 5,
+            "visitors": 6,
             "share": 43
         },
         {
@@ -308,9 +308,9 @@
             "label": "Link 7 (new)",
             "href": "/page-7",
             "target_host": null,
-            "group": null,
+            "group": "Hero",
             "clicks": 6,
-            "visitors": 6,
+            "visitors": 5,
             "share": 43
         },
         {
@@ -355,20 +355,20 @@
         },
         {
             "key": "/page-11",
-            "label": "Link 11 (new)",
+            "label": "Link 11",
             "href": "/page-11",
             "target_host": null,
-            "group": "Hero",
+            "group": null,
             "clicks": 5,
             "visitors": 5,
             "share": 36
         },
         {
             "key": "/page-11",
-            "label": "Link 11",
+            "label": "Link 11 (new)",
             "href": "/page-11",
             "target_host": null,
-            "group": null,
+            "group": "Hero",
             "clicks": 5,
             "visitors": 5,
             "share": 36
@@ -398,7 +398,7 @@
             "label": "Link 9 (new)",
             "href": "/page-9",
             "target_host": null,
-            "group": "Side projects",
+            "group": null,
             "clicks": 5,
             "visitors": 5,
             "share": 36

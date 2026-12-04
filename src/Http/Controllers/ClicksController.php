@@ -85,6 +85,7 @@ final class ClicksController
             ->selectRaw('COUNT(*) as clicks, COUNT(DISTINCT visitor) as visitors, COUNT(DISTINCT COALESCE(href, label)) as links')
             ->groupBy('group_name')
             ->orderByDesc('clicks')
+            ->orderBy('group_name')
             ->limit(self::LINK_LIMIT)
             ->get();
 
@@ -111,6 +112,7 @@ final class ClicksController
             ->groupByRaw('COALESCE(href, label)')
             ->orderByDesc('clicks')
             ->orderBy('link_key')
+            ->when($withGroup, fn ($query) => $query->orderBy('group_name'))
             ->limit(self::LINK_LIMIT)
             ->get();
 

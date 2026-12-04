@@ -137,6 +137,7 @@ final class AgentsController
             ->groupBy(['agent', 'category'])
             ->orderByDesc('requests')
             ->orderBy('agent')
+            ->orderBy('category')
             ->limit(self::LIST_LIMIT)
             ->get()
             ->map(fn (object $row): array => [

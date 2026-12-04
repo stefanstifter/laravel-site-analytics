@@ -186,15 +186,25 @@
             "label": "Link 3",
             "href": "/page-3",
             "target_host": null,
-            "group": "Footer",
+            "group": null,
             "clicks": 3,
-            "visitors": 3,
+            "visitors": 2,
             "share": 50
         },
         {
             "key": "/page-3",
             "label": "Link 3",
             "href": "/page-3",
+            "target_host": null,
+            "group": "Footer",
+            "clicks": 3,
+            "visitors": 3,
+            "share": 50
+        },
+        {
+            "key": "Button 10",
+            "label": "Button 10",
+            "href": null,
             "target_host": null,
             "group": null,
             "clicks": 3,
@@ -209,16 +219,6 @@
             "group": "Hero",
             "clicks": 3,
             "visitors": 3,
-            "share": 50
-        },
-        {
-            "key": "Button 10",
-            "label": "Button 10",
-            "href": null,
-            "target_host": null,
-            "group": null,
-            "clicks": 3,
-            "visitors": 2,
             "share": 50
         },
         {
@@ -273,6 +273,16 @@
         },
         {
             "key": "/page-11",
+            "label": "Link 11",
+            "href": "/page-11",
+            "target_host": null,
+            "group": null,
+            "clicks": 2,
+            "visitors": 2,
+            "share": 33
+        },
+        {
+            "key": "/page-11",
             "label": "Link 11 (new)",
             "href": "/page-11",
             "target_host": null,
@@ -282,9 +292,9 @@
             "share": 33
         },
         {
-            "key": "/page-11",
-            "label": "Link 11",
-            "href": "/page-11",
+            "key": "/page-7",
+            "label": "Link 7 (new)",
+            "href": "/page-7",
             "target_host": null,
             "group": null,
             "clicks": 2,
@@ -302,11 +312,11 @@
             "share": 33
         },
         {
-            "key": "/page-7",
-            "label": "Link 7 (new)",
-            "href": "/page-7",
+            "key": "/page-9",
+            "label": "Link 9 (new)",
+            "href": "/page-9",
             "target_host": null,
-            "group": null,
+            "group": "Footer",
             "clicks": 2,
             "visitors": 2,
             "share": 33
@@ -317,16 +327,6 @@
             "href": "/page-9",
             "target_host": null,
             "group": "Side projects",
-            "clicks": 2,
-            "visitors": 2,
-            "share": 33
-        },
-        {
-            "key": "/page-9",
-            "label": "Link 9 (new)",
-            "href": "/page-9",
-            "target_host": null,
-            "group": "Footer",
             "clicks": 2,
             "visitors": 2,
             "share": 33
