@@ -30,6 +30,22 @@ final class Page
     }
 
     /**
+     * Whether the "exclude" config leaves the request out: path patterns as $request->is() takes them, or full URLs.
+     */
+    public static function isExcluded(Request $request): bool
+    {
+        foreach (config('site-analytics.exclude', []) as $pattern) {
+            $pattern = $pattern === '/' ? $pattern : trim((string) $pattern, '/');
+
+            if ($request->fullUrlIs($pattern) || $request->is($pattern)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Whether the page is loaded ahead of time, before anybody asked for it: a prefetch, prerender or preview.
      */
     public static function isPrefetch(Request $request): bool

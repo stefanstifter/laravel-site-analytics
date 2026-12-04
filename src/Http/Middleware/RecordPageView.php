@@ -95,22 +95,9 @@ final class RecordPageView
     private function shouldRecord(Request $request, UserAgent $agent): bool
     {
         return ! in_array($request->ip(), config('site-analytics.ignored_ips', []), true)
-            && ! $this->isExcluded($request)
+            && ! Page::isExcluded($request)
             && ! (config('site-analytics.ignore_robots') && $agent->isRobot())
             && ! (config('site-analytics.ignore_authenticated') && $request->user() !== null);
-    }
-
-    private function isExcluded(Request $request): bool
-    {
-        foreach (config('site-analytics.exclude', []) as $pattern) {
-            $pattern = $pattern === '/' ? $pattern : trim($pattern, '/');
-
-            if ($request->fullUrlIs($pattern) || $request->is($pattern)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private function record(Request $request, UserAgent $agent): void

@@ -286,21 +286,8 @@ final class AgentRecorder
     private function isIgnored(Request $request): bool
     {
         return in_array($request->ip(), config('site-analytics.ignored_ips', []), true)
-            || $this->isExcluded($request)
+            || Page::isExcluded($request)
             || (config('site-analytics.ignore_authenticated') && $request->hasSession() && $request->user() !== null);
-    }
-
-    private function isExcluded(Request $request): bool
-    {
-        foreach (config('site-analytics.exclude', []) as $pattern) {
-            $pattern = $pattern === '/' ? $pattern : trim((string) $pattern, '/');
-
-            if ($request->fullUrlIs($pattern) || $request->is($pattern)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**
