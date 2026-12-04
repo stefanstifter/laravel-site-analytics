@@ -186,7 +186,7 @@ Build the page with `<x-site-analytics::layout>` and the `stats`, `stat`, `panel
 
 The usual suspects in `config/site-analytics.php`: `enabled` (env `ANALYTICS_ENABLED`), `track_group`, `exclude`, `ignored_ips`, `ignore_robots`, `agents`, `ignore_authenticated`, `clicks`, plus route, layout, extra navigation, retention and `geoip` settings. Each one is documented in the file.
 
-Expired events, clicks and agent requests are pruned now and then while recording. To prune on a schedule instead, run `site-analytics:prune` daily and set `prune_lottery` to `[0, 1]`.
+Expired events, clicks and agent requests are pruned now and then while recording, after the response is sent. Page views are kept until you set `page_views.retention_days`. To prune on a schedule instead, run `site-analytics:prune` daily and set `prune_lottery` to `[0, 1]`.
 
 ## Changelog
 

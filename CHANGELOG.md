@@ -6,6 +6,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 
 ### Added
 
+- `page_views.retention_days` to delete old page views with `site-analytics:prune`, "Prune now" and the prune lottery. `null`, the default, keeps them as before.
 - An index on `analytics_events` (`visitor`, `updated_at`), so recording a search no longer reads every stored search to find the one it continues. Run the migrations.
 
 ### Changed
@@ -14,6 +15,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 - Page views are written after the response is sent, so they add no queries to the page.
 - `SiteAnalytics::event()`, `search()` and `click()` never throw into your code. A failing write is reported and the call returns `null`.
 - The prune lottery deletes expired rows after the response is sent, not during the visitor's request.
+- `site-analytics:prune` and "Prune now" report page views too.
 - `POST /site-analytics/clicks` answers 403 to beacons a browser sends from another site (`Sec-Fetch-Site` other than `same-origin`, or a foreign `Origin`).
 
 ### Fixed

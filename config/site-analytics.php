@@ -112,6 +112,13 @@ return [
     'search_refine_seconds' => 10,
 
     /**
+     * Page views older than "retention_days" are deleted. Null keeps them until you delete them yourself.
+     */
+    'page_views' => [
+        'retention_days' => null,
+    ],
+
+    /**
      * Events older than this many days are deleted, per event name. Names not listed are kept.
      */
     'retention_days' => [
@@ -119,7 +126,8 @@ return [
     ],
 
     /**
-     * Chance that recording an event or click also deletes expired ones: [hits, out of]. Works without a scheduler.
+     * Chance that recording a page view, event, click or agent request also deletes expired ones, after the response: [hits, out of].
+     * Works without a scheduler.
      * If you schedule "site-analytics:prune" instead, set this to [0, 1].
      */
     'prune_lottery' => [1, 100],

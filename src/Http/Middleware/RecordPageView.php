@@ -13,6 +13,7 @@ use Stifter\SiteAnalytics\GeoIp\CountryDatabaseUpdater;
 use Stifter\SiteAnalytics\Models\PageView;
 use Stifter\SiteAnalytics\Session\SessionHash;
 use Stifter\SiteAnalytics\Support\Host;
+use Stifter\SiteAnalytics\Support\PruneLottery;
 use Stifter\SiteAnalytics\Visitor\VisitorIdentifier;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -67,6 +68,7 @@ final class RecordPageView
             }
 
             $this->record($request, $agent);
+            PruneLottery::draw(fn (): int => PageView::pruneExpired());
         } catch (Throwable $exception) {
             report($exception);
 

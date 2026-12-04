@@ -77,6 +77,7 @@ final class SystemController
             'data' => [
                 'page_views' => PageView::query()->count(),
                 'first_page_view' => PageView::query()->min('created_at'),
+                'page_view_retention_days' => config('site-analytics.page_views.retention_days'),
                 'events' => AnalyticsEvent::query()->toBase()->selectRaw('name, COUNT(*) as total')->groupBy('name')->orderBy('name')->pluck('total', 'name'),
                 'clicks' => Click::query()->count(),
                 'click_retention_days' => config('site-analytics.clicks.retention_days'),
@@ -93,11 +94,13 @@ final class SystemController
         $deletedEvents = $events->pruneExpiredEvents();
         $deletedClicks = $clicks->pruneExpired();
         $deletedAgentRequests = $this->agents->pruneExpired();
+        $deletedPageViews = PageView::pruneExpired();
 
-        return $this->back('success', __('Deleted :events, :clicks and :agents.', [
+        return $this->back('success', __('Deleted :events, :clicks, :agents and :page_views.', [
             'events' => trans_choice(':count expired event|:count expired events', $deletedEvents, ['count' => $deletedEvents]),
             'clicks' => trans_choice(':count expired click|:count expired clicks', $deletedClicks, ['count' => $deletedClicks]),
             'agents' => trans_choice(':count expired agent request|:count expired agent requests', $deletedAgentRequests, ['count' => $deletedAgentRequests]),
+            'page_views' => trans_choice(':count expired page view|:count expired page views', $deletedPageViews, ['count' => $deletedPageViews]),
         ]));
     }
 

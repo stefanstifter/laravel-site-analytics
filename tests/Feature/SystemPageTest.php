@@ -145,6 +145,22 @@ class SystemPageTest extends TestCase
             ->assertSee('data-event="outbound_click" data-event-count="1"', false);
     }
 
+    public function test_it_shows_how_long_page_views_are_kept_and_prune_now_deletes_expired_ones(): void
+    {
+        config(['site-analytics.page_views.retention_days' => 400]);
+        $this->travelTo('2026-12-04 12:00:00');
+        PageView::factory()->create(['created_at' => '2025-10-01 12:00:00']);
+        $recent = PageView::factory()->create(['created_at' => '2026-03-14 12:00:00']);
+
+        $this->get(self::URL)->assertOk()->assertSee('since Oct 1, 2025, kept 400 days');
+
+        $this->post(self::URL.'/prune')
+            ->assertRedirect(self::URL)
+            ->assertSessionHas('site-analytics.flash', ['type' => 'success', 'message' => 'Deleted 0 expired events, 0 expired clicks, 0 expired agent requests and 1 expired page view.']);
+
+        $this->assertSame([$recent->id], PageView::query()->pluck('id')->all());
+    }
+
     public function test_prune_now_deletes_expired_events(): void
     {
         config(['site-analytics.retention_days' => ['search' => 30]]);
@@ -153,7 +169,7 @@ class SystemPageTest extends TestCase
 
         $this->post(self::URL.'/prune')
             ->assertRedirect(self::URL)
-            ->assertSessionHas('site-analytics.flash', ['type' => 'success', 'message' => 'Deleted 1 expired event, 0 expired clicks and 0 expired agent requests.']);
+            ->assertSessionHas('site-analytics.flash', ['type' => 'success', 'message' => 'Deleted 1 expired event, 0 expired clicks, 0 expired agent requests and 0 expired page views.']);
 
         $this->assertSame([$recent->id], AnalyticsEvent::query()->pluck('id')->all());
     }

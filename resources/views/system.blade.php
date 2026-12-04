@@ -146,7 +146,7 @@
             <dd data-page-view-count="{{ $data['page_views'] }}">
                 {{ number_format($data['page_views']) }}
                 @if($data['first_page_view'])
-                    <span class="sa-muted">· {{ __('since :date, kept until deleted', ['date' => $date($data['first_page_view'])]) }}</span>
+                    <span class="sa-muted">· {{ $data['page_view_retention_days'] === null ? __('since :date, kept until deleted', ['date' => $date($data['first_page_view'])]) : __('since :date, kept :days days', ['date' => $date($data['first_page_view']), 'days' => $data['page_view_retention_days']]) }}</span>
                 @endif
             </dd>
 
@@ -175,7 +175,7 @@
             </dd>
 
             <dt>{{ __('Pruning') }}</dt>
-            <dd>{{ (int) $data['prune_lottery'][0] > 0 ? __('Now and then while recording events, clicks and agent requests') : __('Only by the scheduled command') }}</dd>
+            <dd>{{ (int) $data['prune_lottery'][0] > 0 ? __('Now and then while recording, after the response') : __('Only by the scheduled command') }}</dd>
         </dl>
 
         <div class="sa-actions">

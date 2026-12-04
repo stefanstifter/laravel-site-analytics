@@ -9,6 +9,7 @@ use Stifter\SiteAnalytics\GeoIp\CountryDatabase;
 use Stifter\SiteAnalytics\Models\AgentRequest;
 use Stifter\SiteAnalytics\Models\AnalyticsEvent;
 use Stifter\SiteAnalytics\Models\Click;
+use Stifter\SiteAnalytics\Models\PageView;
 use Stifter\SiteAnalytics\Tests\Concerns\UsesCountryDatabase;
 use Stifter\SiteAnalytics\Tests\TestCase;
 
@@ -26,7 +27,9 @@ class CommandsTest extends TestCase
 
     public function test_prune_deletes_only_events_clicks_and_agent_requests_past_their_retention(): void
     {
-        config(['site-analytics.retention_days' => ['search' => 30], 'site-analytics.clicks.retention_days' => 90, 'site-analytics.agents.retention_days' => 180]);
+        config(['site-analytics.retention_days' => ['search' => 30], 'site-analytics.clicks.retention_days' => 90, 'site-analytics.agents.retention_days' => 180, 'site-analytics.page_views.retention_days' => 400]);
+        $expiredPageViews = PageView::factory()->count(3)->create(['created_at' => now()->subDays(401)]);
+        $recentPageView = PageView::factory()->create(['created_at' => now()->subDays(399)]);
         $expiredAgentRequest = AgentRequest::factory()->create(['created_at' => now()->subDays(181)]);
         $recentAgentRequest = AgentRequest::factory()->create(['created_at' => now()->subDays(179)]);
 
@@ -37,7 +40,7 @@ class CommandsTest extends TestCase
         $recentClick = Click::factory()->create(['created_at' => now()->subDays(89)]);
 
         $this->artisan('site-analytics:prune')
-            ->expectsOutputToContain('Deleted 1 expired event, 2 expired clicks and 1 expired agent request.')
+            ->expectsOutputToContain('Deleted 1 expired event, 2 expired clicks, 1 expired agent request and 3 expired page views.')
             ->assertSuccessful();
 
         $this->assertModelMissing($expired);
@@ -47,20 +50,24 @@ class CommandsTest extends TestCase
         $this->assertModelExists($recentClick);
         $this->assertModelMissing($expiredAgentRequest);
         $this->assertModelExists($recentAgentRequest);
+        $expiredPageViews->each(fn (PageView $pageView) => $this->assertModelMissing($pageView));
+        $this->assertModelExists($recentPageView);
     }
 
-    public function test_prune_keeps_clicks_and_agent_requests_without_a_retention(): void
+    public function test_prune_keeps_clicks_agent_requests_and_page_views_without_a_retention(): void
     {
         config(['site-analytics.clicks.retention_days' => null]);
         $click = Click::factory()->create(['created_at' => now()->subYears(5)]);
         $agentRequest = AgentRequest::factory()->create(['created_at' => now()->subYears(5)]);
+        $pageView = PageView::factory()->create(['created_at' => now()->subYears(5)]);
 
         $this->artisan('site-analytics:prune')
-            ->expectsOutputToContain('Deleted 0 expired events, 0 expired clicks and 0 expired agent requests.')
+            ->expectsOutputToContain('Deleted 0 expired events, 0 expired clicks, 0 expired agent requests and 0 expired page views.')
             ->assertSuccessful();
 
         $this->assertModelExists($click);
         $this->assertModelExists($agentRequest);
+        $this->assertModelExists($pageView);
     }
 
     public function test_install_offers_to_download_the_country_database(): void

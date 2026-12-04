@@ -142,6 +142,21 @@ class RecordPageViewTest extends TestCase
         $this->assertSame('/pages/'.str_repeat('a', 248), PageView::query()->sole()->uri);
     }
 
+    public function test_recording_prunes_expired_page_views_by_lottery_only_when_a_retention_is_set(): void
+    {
+        config(['site-analytics.prune_lottery' => [1, 1]]);
+        $old = PageView::factory()->create(['created_at' => now()->subDays(800)]);
+
+        $this->get('/about')->assertOk();
+        $this->assertModelExists($old);
+
+        config(['site-analytics.page_views.retention_days' => 730]);
+        $this->get('/about')->assertOk();
+
+        $this->assertModelMissing($old);
+        $this->assertSame(2, PageView::query()->count());
+    }
+
     public function test_root_is_recorded_as_slash(): void
     {
         $this->get('/')->assertOk();

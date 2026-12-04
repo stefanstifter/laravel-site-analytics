@@ -2,6 +2,7 @@
 
 namespace Stifter\SiteAnalytics\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Stifter\SiteAnalytics\Database\Factories\PageViewFactory;
@@ -38,6 +39,20 @@ class PageView extends Model
         'utm_term',
         'utm_content',
     ];
+
+    /**
+     * Delete page views older than page_views.retention_days. Null, the default, keeps them.
+     */
+    public static function pruneExpired(): int
+    {
+        $days = config('site-analytics.page_views.retention_days');
+
+        if (! is_numeric($days) || (int) $days < 1) {
+            return 0;
+        }
+
+        return self::query()->where('created_at', '<', CarbonImmutable::now()->subDays((int) $days))->delete();
+    }
 
     protected static function newFactory(): PageViewFactory
     {
