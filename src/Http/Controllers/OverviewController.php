@@ -96,6 +96,7 @@ class OverviewController
             ->selectRaw('COUNT(*) as page_views')
             ->orderByDesc('visitors')
             ->orderByDesc('page_views')
+            ->orderBy('label')
             ->limit(self::LIST_LIMIT)
             ->toBase()
             ->get();
@@ -124,6 +125,10 @@ class OverviewController
             ->where(fn ($query) => $query->whereNotNull('utm_source')->orWhereNotNull('utm_medium')->orWhereNotNull('utm_campaign'))
             ->groupBy(['utm_source', 'utm_medium', 'utm_campaign'])
             ->orderByDesc('visitors')
+            ->orderByDesc('page_views')
+            ->orderBy('utm_source')
+            ->orderBy('utm_medium')
+            ->orderBy('utm_campaign')
             ->limit(self::LIST_LIMIT)
             ->toBase()
             ->get();

@@ -33,6 +33,18 @@ class OverviewReportTest extends TestCase
         $this->assertSame(['google.com' => 1], $data['referrers']->pluck('visitors', 'label')->all());
     }
 
+    public function test_entries_with_the_same_visitors_are_ordered_by_page_views_and_then_by_name(): void
+    {
+        foreach (['a-quiet' => 1, 'b-busy' => 2, 'd-same' => 1, 'c-same' => 1] as $name => $pageViews) {
+            PageView::factory()->count($pageViews)->create(['visitor' => $name, 'uri' => '/'.$name, 'utm_source' => $name]);
+        }
+
+        $data = app(OverviewController::class)(Request::create('/'))->getData();
+
+        $this->assertSame(['b-busy', 'a-quiet', 'c-same', 'd-same'], $data['campaigns']->pluck('label')->all());
+        $this->assertSame(['/b-busy', '/a-quiet', '/c-same', '/d-same'], $data['pages']->pluck('label')->all());
+    }
+
     public function test_it_ranks_countries_by_visitors_with_unknown_ones_grouped(): void
     {
         $this->app->setLocale('de');

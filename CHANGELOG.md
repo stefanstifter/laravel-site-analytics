@@ -35,6 +35,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 - Agent names and operators from `agents.user_agents` longer than their columns are cut instead of failing the write on MySQL.
 - Rolling back the migrations keeps a `page_views` table that holds rows. The first migration leaves an existing table alone, so its rollback could drop a table the package did not create.
 - The Searches report compares the result count as a number on PostgreSQL, which rejected the text-to-number comparison.
+- Entries with the same number of visitors in the Overview lists are ordered by page views and then by name. Before, the database decided, and which campaigns made the top ten could change between two page loads.
 - Requests without a user agent count as bots ("Unknown bot"), not as visitors on a desktop.
 - A country database replaced by an update in another worker, e.g. under Octane, is opened anew instead of read from the old file until the worker restarts.
 - A database that is down while an agent request is written is reported, once per five minutes, instead of being taken for a missing table and swallowed. The pause after a failed write is kept in the cache, so it also holds under PHP-FPM.
