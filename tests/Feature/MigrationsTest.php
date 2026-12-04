@@ -32,6 +32,7 @@ class MigrationsTest extends TestCase
         $this->assertEqualsCanonicalizing(self::PAGE_VIEW_COLUMNS, Schema::getColumnListing('page_views'));
         $this->assertTrue(Schema::hasIndex('page_views', 'page_views_created_at_visitor_index'));
         $this->assertTrue(Schema::hasTable('analytics_events'));
+        $this->assertTrue(Schema::hasIndex('analytics_events', ['visitor', 'updated_at']));
         $this->assertTrue(Schema::hasTable('analytics_clicks'));
         $this->assertTrue(Schema::hasTable('analytics_agent_requests'));
         $this->assertTrue(Schema::hasIndex('analytics_agent_requests', ['kind', 'created_at']));
@@ -70,7 +71,11 @@ class MigrationsTest extends TestCase
             '2026_11_19_200000_add_visitor_to_page_views_table',
             '2026_11_19_210000_create_analytics_events_table',
         ]);
-        Schema::create('analytics_events', fn (Blueprint $table) => $table->id());
+        Schema::create('analytics_events', function (Blueprint $table) {
+            $table->id();
+            $table->string('visitor', 64)->nullable();
+            $table->timestamps();
+        });
 
         $this->artisan('migrate')->assertSuccessful();
 
@@ -78,7 +83,9 @@ class MigrationsTest extends TestCase
             '2026_11_23_200000_add_country_code_to_page_views_table',
             '2026_11_24_100000_create_analytics_clicks_table',
             '2026_12_01_100000_create_analytics_agent_requests_table',
+            '2026_12_04_100000_add_visitor_index_to_analytics_events_table',
         ], DB::table('migrations')->where('batch', 2)->pluck('migration')->all());
+        $this->assertTrue(Schema::hasIndex('analytics_events', ['visitor', 'updated_at']));
         $this->assertEqualsCanonicalizing(self::PAGE_VIEW_COLUMNS, Schema::getColumnListing('page_views'));
         $this->assertSame(['Germany', null], DB::table('page_views')->orderBy('id')->pluck('country')->all());
     }

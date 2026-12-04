@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Store;
+use Illuminate\Support\Facades\DB;
 use Stifter\SiteAnalytics\EventRecorder;
 use Stifter\SiteAnalytics\Models\AnalyticsEvent;
 use Stifter\SiteAnalytics\Tests\TestCase;
@@ -60,6 +61,42 @@ class EventRecorderTest extends TestCase
         config()->set('site-analytics.ignored_ips', ['127.0.0.1']);
 
         $this->assertNull(app(EventRecorder::class)->record($this->request(self::BROWSER_USER_AGENT), AnalyticsEvent::OUTBOUND_CLICK));
+    }
+
+    public function test_keystrokes_within_the_refine_window_merge_into_one_search(): void
+    {
+        $recorder = app(EventRecorder::class);
+        $request = $this->request(self::BROWSER_USER_AGENT);
+
+        foreach (['tra', 'trans', 'transcon', 'trans'] as $term) {
+            $recorder->recordSearch($request, 'listing', $term, ['region' => 'alps'], 3);
+        }
+        $recorder->recordSearch($request, 'listing', 'ultra', [], 0);
+        $recorder->recordSearch($request, 'shop', 'ultra', [], 2);
+
+        $this->travel(11)->seconds();
+        $recorder->recordSearch($request, 'shop', 'ultra trail', [], 1);
+
+        $this->assertSame(
+            [['listing', 'trans'], ['listing', 'ultra'], ['shop', 'ultra'], ['shop', 'ultra trail']],
+            AnalyticsEvent::query()->orderBy('id')->get()->map(fn (AnalyticsEvent $event): array => [$event->properties['context'], $event->properties['term']])->all(),
+        );
+    }
+
+    public function test_finding_the_previous_search_uses_the_visitor_index(): void
+    {
+        $lookup = null;
+        DB::listen(function ($query) use (&$lookup): void {
+            if (str_starts_with($query->sql, 'select')) {
+                $lookup = $query;
+            }
+        });
+
+        app(EventRecorder::class)->recordSearch($this->request(self::BROWSER_USER_AGENT), 'listing', 'tra', [], 3);
+
+        $this->assertNotNull($lookup);
+        $plan = collect(DB::select('EXPLAIN QUERY PLAN '.$lookup->sql, $lookup->bindings))->pluck('detail')->implode(' ');
+        $this->assertStringContainsString('analytics_events_visitor_updated_at_index', $plan);
     }
 
     private function request(string $userAgent): Request

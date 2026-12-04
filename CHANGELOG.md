@@ -4,6 +4,10 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 
 ## Unreleased
 
+### Added
+
+- An index on `analytics_events` (`visitor`, `updated_at`), so recording a search no longer reads every stored search to find the one it continues. Run the migrations.
+
 ### Changed
 
 - Page views are written after the response is sent, so they add no queries to the page.
