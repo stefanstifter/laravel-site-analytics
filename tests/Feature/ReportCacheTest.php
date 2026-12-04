@@ -6,6 +6,7 @@ use ArrayObject;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\QueryException;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -18,6 +19,7 @@ use Stifter\SiteAnalytics\Models\AnalyticsEvent;
 use Stifter\SiteAnalytics\Models\Click;
 use Stifter\SiteAnalytics\Models\PageView;
 use Stifter\SiteAnalytics\Tests\TestCase;
+use Throwable;
 
 class ReportCacheTest extends TestCase
 {
@@ -139,6 +141,46 @@ class ReportCacheTest extends TestCase
         $this->get(self::URL)->assertSee('data-summary-page-views="4"', false);
     }
 
+    public function test_with_the_database_cache_a_quick_report_costs_one_cache_read_and_needs_no_lock_table(): void
+    {
+        Schema::create('cache', function (Blueprint $table): void {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->integer('expiration');
+        });
+        config(['cache.default' => 'database', 'site-analytics.reports.cache_slower_than' => 60_000]);
+        $reported = 0;
+        $this->app->make(ExceptionHandler::class)->reportable(function (Throwable $exception) use (&$reported): void {
+            $reported++;
+        });
+        $cacheQueries = [];
+        DB::listen(function ($query) use (&$cacheQueries): void {
+            if (str_contains($query->sql, '"cache')) {
+                $cacheQueries[] = strtok($query->sql, ' ');
+            }
+        });
+
+        $this->get(self::URL)->assertOk()->assertSee('data-summary-page-views="3"', false);
+
+        $this->assertSame(['select'], $cacheQueries);
+        $this->assertSame(0, $reported);
+    }
+
+    public function test_with_the_database_cache_a_slow_report_is_kept_without_a_lock_table(): void
+    {
+        Schema::create('cache', function (Blueprint $table): void {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->integer('expiration');
+        });
+        config(['cache.default' => 'database']);
+
+        $this->get(self::URL)->assertOk();
+        PageView::factory()->create();
+
+        $this->get(self::URL)->assertOk()->assertSee('data-summary-page-views="3"', false)->assertSee('data-report-built-at', false);
+    }
+
     public function test_a_cache_entry_holding_anything_but_report_data_is_ignored(): void
     {
         $this->get(self::URL)->assertOk();
@@ -206,6 +248,6 @@ class ReportCacheTest extends TestCase
         $store = Cache::store()->getStore();
         $entries = (fn (): array => $this->storage)->call($store);
 
-        return array_filter($entries, fn (string $key): bool => str_starts_with($key, 'site-analytics:report:') && ! str_ends_with($key, ':building'), ARRAY_FILTER_USE_KEY);
+        return array_filter($entries, fn (string $key): bool => str_starts_with($key, 'site-analytics:report:'), ARRAY_FILTER_USE_KEY);
     }
 }

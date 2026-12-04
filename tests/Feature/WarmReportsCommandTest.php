@@ -189,6 +189,6 @@ class WarmReportsCommandTest extends TestCase
     {
         $entries = (fn (): array => $this->storage)->call(Cache::store()->getStore());
 
-        return array_filter($entries, fn (string $key): bool => str_starts_with($key, 'site-analytics:report:') && ! str_ends_with($key, ':building'), ARRAY_FILTER_USE_KEY);
+        return array_filter($entries, fn (string $key): bool => str_starts_with($key, 'site-analytics:report:'), ARRAY_FILTER_USE_KEY);
     }
 }

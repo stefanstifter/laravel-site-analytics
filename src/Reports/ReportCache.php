@@ -6,8 +6,6 @@ namespace Stifter\SiteAnalytics\Reports;
 
 use Carbon\CarbonImmutable;
 use Closure;
-use Illuminate\Contracts\Cache\LockProvider;
-use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -17,7 +15,7 @@ use Throwable;
 /**
  * Keeps the numbers of a report page that took long to build for a few minutes, so opening it again, switching back to it
  * or a second person looking at it does not run the same heavy queries again. Reports that build quickly are never kept
- * and always show the latest numbers. While one request builds a report, others asking for the same one wait for it.
+ * and always show the latest numbers: for them this costs one cache read. It takes no locks, so it works with every cache store.
  */
 final class ReportCache
 {
@@ -32,10 +30,6 @@ final class ReportCache
     public const FRESH = 'fresh';
 
     private const KEY = 'site-analytics:report:';
-
-    private const LOCK_SECONDS = 60;
-
-    private const WAIT_SECONDS = 15;
 
     /**
      * How much longer than "cache_seconds" a report built ahead of time is kept, so it is still there while the next scheduled run builds its successor.
@@ -61,53 +55,40 @@ final class ReportCache
         $key = $this->key($report, $period, $filters);
         $fresh = $request->query->has(self::FRESH);
 
-        // Told apart from a failure of the cache, which must not run the build a second time or hide its error.
-        $guarded = function () use ($build): array {
-            try {
-                return $build();
-            } catch (Throwable $exception) {
-                throw new ReportBuildFailed(previous: $exception);
-            }
-        };
+        $stored = null;
 
         try {
-            return $this->whileNobodyElseBuilds($key, function () use ($request, $key, $seconds, $fresh, $guarded): array {
-                $stored = $fresh ? null : $this->stored($key);
-
-                if ($stored !== null) {
-                    $request->attributes->set(self::BUILT_AT, $stored['at']);
-
-                    return $stored['data'];
-                }
-
-                $startedAt = hrtime(true);
-                $data = $guarded();
-
-                try {
-                    if ($this->isSlow($startedAt)) {
-                        $this->put($key, $data, $seconds);
-                    } elseif ($fresh) {
-                        $this->cache->forget($key);
-                    }
-                } catch (Throwable $exception) {
-                    report($exception);
-                }
-
-                return $data;
-            });
-        } catch (ReportBuildFailed $exception) {
-            throw $exception->getPrevious() ?? $exception;
+            $stored = $fresh ? null : $this->stored($key);
         } catch (Throwable $exception) {
             // The cache is a shortcut: when it fails, the report is still built.
             report($exception);
-
-            return $build();
         }
+
+        if ($stored !== null) {
+            $request->attributes->set(self::BUILT_AT, $stored['at']);
+
+            return $stored['data'];
+        }
+
+        $startedAt = hrtime(true);
+        $data = $build();
+
+        try {
+            if ($this->isSlow($startedAt)) {
+                $this->put($key, $data, $seconds);
+            } elseif ($fresh) {
+                $this->cache->forget($key);
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        return $data;
     }
 
     /**
      * Build a report ahead of time, for the site-analytics:warm-reports command, and keep it like remember() does:
-     * only when it was slow to build. A report somebody else is building right now is left to them.
+     * only when it was slow to build.
      *
      * @param  array<string, mixed>  $filters
      * @param  Closure(): array<string, mixed>  $build
@@ -121,29 +102,16 @@ final class ReportCache
             return false;
         }
 
-        $key = $this->key($report, $period, $filters);
-        $warm = function () use ($key, $seconds, $build): bool {
-            $startedAt = hrtime(true);
-            $data = $build();
+        $startedAt = hrtime(true);
+        $data = $build();
 
-            if (! $this->isSlow($startedAt)) {
-                return false;
-            }
-
-            $this->put($key, $data, $seconds + self::WARM_GRACE_SECONDS);
-
-            return true;
-        };
-
-        if (! $this->cache->getStore() instanceof LockProvider) {
-            return $warm();
-        }
-
-        try {
-            return $this->cache->getStore()->lock($key.':building', self::LOCK_SECONDS)->block(self::WAIT_SECONDS, $warm);
-        } catch (LockTimeoutException) {
+        if (! $this->isSlow($startedAt)) {
             return false;
         }
+
+        $this->put($this->key($report, $period, $filters), $data, $seconds + self::WARM_GRACE_SECONDS);
+
+        return true;
     }
 
     /**
@@ -165,26 +133,6 @@ final class ReportCache
     private function put(string $key, array $data, int $seconds): void
     {
         $this->cache->put($key, ['at' => CarbonImmutable::now()->getTimestamp(), 'data' => serialize($data)], $seconds);
-    }
-
-    /**
-     * Run $build under a lock where the cache store has locks, after waiting for a request that already builds the same report.
-     * Past the wait, or without locks, it runs anyway.
-     *
-     * @param  Closure(): array<string, mixed>  $build
-     * @return array<string, mixed>
-     */
-    private function whileNobodyElseBuilds(string $key, Closure $build): array
-    {
-        if (! $this->cache->getStore() instanceof LockProvider) {
-            return $build();
-        }
-
-        try {
-            return $this->cache->getStore()->lock($key.':building', self::LOCK_SECONDS)->block(self::WAIT_SECONDS, $build);
-        } catch (LockTimeoutException) {
-            return $build();
-        }
     }
 
     /**
