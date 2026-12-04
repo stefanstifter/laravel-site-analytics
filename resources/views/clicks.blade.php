@@ -43,7 +43,7 @@
                     <span aria-hidden="true">›</span>
                     <span aria-current="page" data-crumb-link>{{ $linkDetails->label ?? $link }}</span>
                     @if($linkDetails?->href && ! str_starts_with($linkDetails->href, 'mailto:') && ! str_starts_with($linkDetails->href, 'tel:'))
-                        <a href="{{ $linkDetails->target_host ? $linkDetails->href : url($linkDetails->href) }}" target="_blank" rel="noopener" class="sa-muted sa-code">{{ $linkDetails->href }} ↗</a>
+                        <a href="{{ $linkDetails->target_host ? $linkDetails->href : url('/'.ltrim($linkDetails->href, '/')) }}" target="_blank" rel="noopener" class="sa-muted sa-code">{{ $linkDetails->href }} ↗</a>
                     @elseif($linkDetails?->href)
                         <span class="sa-muted sa-code">{{ $linkDetails->href }}</span>
                     @endif
@@ -150,7 +150,7 @@
                     <tbody>
                         @forelse($pages as $row)
                             <tr data-page="{{ $row['uri'] }}" data-clicks="{{ $row['clicks'] }}" data-click-rate="{{ $row['click_rate'] ?? '' }}">
-                                <td><a href="{{ url($row['uri']) }}" target="_blank" rel="noopener" class="sa-link">{{ $row['uri'] }}</a></td>
+                                <td><a href="{{ url('/'.ltrim($row['uri'], '/')) }}" target="_blank" rel="noopener" class="sa-link">{{ $row['uri'] }}</a></td>
                                 <td class="sa-num">{{ number_format($row['clicks']) }}</td>
                                 <td class="sa-num" title="{{ __(':visitors of :total visitors', ['visitors' => number_format($row['visitors']), 'total' => number_format($row['page_visitors'])]) }}">{{ $percent($row['click_rate']) }}</td>
                             </tr>

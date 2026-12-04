@@ -121,7 +121,7 @@
                     <ol class="sa-list">
                         @foreach($markdownPages as $row)
                             <li data-markdown-page="{{ $row['label'] }}" data-requests="{{ $row['requests'] }}">
-                                <x-site-analytics::bar :label="$row['label']" :value="number_format($row['requests'])" :share="$row['share']" :href="url($row['label'])" />
+                                <x-site-analytics::bar :label="$row['label']" :value="number_format($row['requests'])" :share="$row['share']" :href="url('/'.ltrim($row['label'], '/'))" />
                             </li>
                         @endforeach
                     </ol>
@@ -136,7 +136,7 @@
                     <ol class="sa-list">
                         @foreach($pages as $row)
                             <li data-page="{{ $row['label'] }}" data-requests="{{ $row['requests'] }}">
-                                <x-site-analytics::bar :label="$row['label']" :value="number_format($row['requests'])" :share="$row['share']" :href="url($row['label'])" />
+                                <x-site-analytics::bar :label="$row['label']" :value="number_format($row['requests'])" :share="$row['share']" :href="url('/'.ltrim($row['label'], '/'))" />
                             </li>
                         @endforeach
                     </ol>

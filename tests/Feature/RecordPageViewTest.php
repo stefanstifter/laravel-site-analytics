@@ -3,6 +3,7 @@
 namespace Stifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -155,6 +156,25 @@ class RecordPageViewTest extends TestCase
 
         $this->assertModelMissing($old);
         $this->assertSame(2, PageView::query()->count());
+    }
+
+    public function test_a_path_posing_as_another_host_is_stored_with_one_leading_slash(): void
+    {
+        Route::middleware(['web', 'site-analytics'])->get('{any}', fn (): string => 'page')->where('any', '.*');
+        $request = new Request(server: [
+            'REQUEST_METHOD' => 'GET',
+            'REQUEST_URI' => '//evil.example/login.md',
+            'HTTP_HOST' => 'localhost',
+            'SERVER_NAME' => 'localhost',
+            'SERVER_PORT' => 80,
+            'SCRIPT_NAME' => '/index.php',
+            'SCRIPT_FILENAME' => public_path('index.php'),
+            'HTTP_USER_AGENT' => self::PHONE_USER_AGENT,
+        ]);
+        $kernel = $this->app->make(HttpKernel::class);
+        $kernel->terminate($request, $kernel->handle($request));
+
+        $this->assertSame('/evil.example/login.md', PageView::query()->sole()->uri);
     }
 
     public function test_root_is_recorded_as_slash(): void

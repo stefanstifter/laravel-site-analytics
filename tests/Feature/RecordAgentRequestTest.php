@@ -3,6 +3,7 @@
 namespace Stifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -170,6 +171,24 @@ class RecordAgentRequestTest extends TestCase
         $this->withHeader('Signature-Agent', 'agent.bot.goog')->get('/llms.txt')->assertOk();
 
         $this->assertSame(['chatgpt.com', 'agent.bot.goog'], AgentRequest::query()->orderBy('id')->pluck('signature_agent')->all());
+    }
+
+    public function test_a_path_posing_as_another_host_is_stored_with_one_leading_slash(): void
+    {
+        $request = new Request(server: [
+            'REQUEST_METHOD' => 'GET',
+            'REQUEST_URI' => '//evil.example/login.md',
+            'HTTP_HOST' => 'localhost',
+            'SERVER_NAME' => 'localhost',
+            'SERVER_PORT' => 80,
+            'SCRIPT_NAME' => '/index.php',
+            'SCRIPT_FILENAME' => public_path('index.php'),
+            'HTTP_USER_AGENT' => self::CLAUDE_CODE,
+        ]);
+        $kernel = $this->app->make(HttpKernel::class);
+        $kernel->terminate($request, $kernel->handle($request));
+
+        $this->assertSame('/evil.example/login.md', AgentRequest::query()->sole()->uri);
     }
 
     public function test_it_records_head_but_not_post_requests(): void

@@ -83,6 +83,7 @@ class RecordClickTest extends TestCase
             'own site, absolute' => ['https://stso.test/en/assistant?plan=pro#pricing', '/en/assistant?plan=pro#pricing', null],
             'own site, www and http' => ['http://www.stso.test', '/', null],
             'own site, relative' => ['/en/contact', '/en/contact', null],
+            'own site, path posing as another host' => ['https://stso.test//evil.test/login', '/evil.test/login', null],
             'other site' => ['https://github.com/stefanstifter', 'https://github.com/stefanstifter', 'github.com'],
             'email' => ['mailto:hello@stso.test', 'mailto:hello@stso.test', null],
             'phone' => ['tel:+43123456', 'tel:+43123456', null],

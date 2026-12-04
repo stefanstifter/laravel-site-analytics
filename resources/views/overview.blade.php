@@ -38,7 +38,7 @@
     <div class="sa-grid">
         <x-site-analytics::panel :title="__('Top Pages')" data-panel="pages">
             <x-slot:actions><span class="sa-caps">{{ __('Visitors') }}</span></x-slot:actions>
-            <x-site-analytics::ranked-list :items="$pages" :empty="__('No page views in this period.')" :link="fn (string $uri): string => url($uri)" />
+            <x-site-analytics::ranked-list :items="$pages" :empty="__('No page views in this period.')" :link="fn (string $uri): string => url('/'.ltrim($uri, '/'))" />
         </x-site-analytics::panel>
 
         <x-site-analytics::panel :title="__('Referrers')" data-panel="referrers">

@@ -116,7 +116,7 @@ final class RecordPageView
     private function record(Request $request, UserAgent $agent): void
     {
         PageView::query()->create([
-            'uri' => mb_substr(str_replace($request->root(), '', $request->url()) ?: '/', 0, self::MAX_LENGTH),
+            'uri' => Page::path($request),
             'session' => SessionHash::fromRequest($request),
             'visitor' => $this->visitorIdentifier->identify($request),
             'source' => $this->source($request),

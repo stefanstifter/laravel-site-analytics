@@ -61,8 +61,6 @@ final class AgentRecorder
 
     private const MARKDOWN_TYPES = ['text/markdown', 'text/x-markdown'];
 
-    private const URI_LENGTH = 255;
-
     /**
      * After a write failed (table missing, database down), how long to skip writes before trying again.
      */
@@ -159,7 +157,7 @@ final class AgentRecorder
 
         return [
             'kind' => mb_substr($kind, 0, 20),
-            'uri' => mb_substr(str_replace($request->root(), '', $request->url()) ?: '/', 0, self::URI_LENGTH),
+            'uri' => Page::path($request),
             'status' => $response->getStatusCode(),
             'format' => $format,
             'via' => $via,

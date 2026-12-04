@@ -164,7 +164,7 @@ final class ClickRecorder
         if (Host::isOwn($host, $request)) {
             $relative = preg_replace('#^https?://[^/?\#]+#i', '', $href) ?: '/';
 
-            return [mb_substr(str_starts_with($relative, '/') ? $relative : '/'.$relative, 0, self::HREF_LENGTH), null];
+            return [mb_substr('/'.ltrim($relative, '/'), 0, self::HREF_LENGTH), null];
         }
 
         return [mb_substr($href, 0, self::HREF_LENGTH), $host];

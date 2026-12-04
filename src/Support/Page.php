@@ -18,6 +18,17 @@ final class Page
      */
     private const PREFETCH_HEADERS = ['Sec-Purpose', 'X-Sec-Purpose', 'Purpose', 'X-Purpose', 'X-Moz'];
 
+    private const PATH_LENGTH = 255;
+
+    /**
+     * The request's path as the tables store it: relative to the app's root, without query string, cut to the column length.
+     * Always exactly one leading slash, so a request for "//other.example/x" cannot become a link to another site in the reports.
+     */
+    public static function path(Request $request): string
+    {
+        return mb_substr('/'.ltrim(str_replace($request->root(), '', $request->url()), '/'), 0, self::PATH_LENGTH);
+    }
+
     /**
      * Whether the page is loaded ahead of time, before anybody asked for it: a prefetch, prerender or preview.
      */

@@ -71,6 +71,16 @@ class AgentsReportTest extends TestCase
         $this->assertMatchesRegularExpression('/data-tab="admin\.analytics\.agents"\s+aria-current="page"/', $response->getContent());
     }
 
+    public function test_stored_paths_never_link_to_another_site(): void
+    {
+        AgentRequest::factory()->create(['kind' => 'markdown', 'uri' => '//evil.example/login.md', 'status' => 404, 'format' => 'html', 'via' => 'extension']);
+
+        $this->get(self::URL)
+            ->assertOk()
+            ->assertDontSee('href="//evil.example', false)
+            ->assertSee('href="http://localhost/evil.example/login.md"', false);
+    }
+
     public function test_drilling_down_into_an_agent_or_category_filters_the_whole_page(): void
     {
         AgentRequest::factory()->count(2)->create();
