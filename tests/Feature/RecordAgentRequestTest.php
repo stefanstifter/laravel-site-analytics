@@ -362,6 +362,28 @@ class RecordAgentRequestTest extends TestCase
         $this->assertSame(1, AgentRequest::query()->count());
     }
 
+    public function test_one_failed_write_with_the_table_in_place_does_not_pause_the_next(): void
+    {
+        $reported = 0;
+        $this->app->make(ExceptionHandler::class)->reportable(function (\Throwable $exception) use (&$reported): void {
+            $reported++;
+        });
+        $busy = true;
+        AgentRequest::creating(function () use (&$busy): void {
+            if ($busy) {
+                $busy = false;
+
+                throw new RuntimeException('database is locked');
+            }
+        });
+
+        $this->get('/llms.txt')->assertOk();
+        $this->get('/llms.txt')->assertOk();
+
+        $this->assertSame(1, $reported);
+        $this->assertSame(1, AgentRequest::query()->count());
+    }
+
     public function test_the_pause_after_a_missing_table_holds_for_other_workers_too(): void
     {
         Schema::drop('analytics_agent_requests');

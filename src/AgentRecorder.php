@@ -174,7 +174,7 @@ final class AgentRecorder
 
     /**
      * Write the row. Failures are reported, never thrown; a missing table is not even reported.
-     * After a failure, writes pause for a while, so a database that is down is reported once and not tried on every request.
+     * Without the table or the database, writes pause for a while, so a database that is down is reported once and not tried on every request.
      *
      * @param  array<string, string|int|null>  $attributes
      */
@@ -194,11 +194,16 @@ final class AgentRecorder
                 'visitor' => $this->visitorIdentifier->identify($request),
             ]);
         } catch (Throwable $exception) {
-            if ($this->tableExists() !== false) {
+            $tableExists = $this->tableExists();
+
+            if ($tableExists !== false) {
                 report($exception);
             }
 
-            $this->pause();
+            // A write that fails although the table is there, such as a busy SQLite database, says nothing about the next one.
+            if ($tableExists !== true) {
+                $this->pause();
+            }
 
             return null;
         }
