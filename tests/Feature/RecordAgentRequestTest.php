@@ -4,6 +4,7 @@ namespace Stifter\SiteAnalytics\Tests\Feature;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -411,6 +412,7 @@ class RecordAgentRequestTest extends TestCase
     public function test_one_ip_address_can_only_add_so_many_rows_per_minute(): void
     {
         config(['site-analytics.agents.max_per_minute' => 3]);
+        $this->travelTo('2026-12-04 10:00:20');
 
         foreach (range(1, 5) as $i) {
             $this->get("/missing-{$i}.md")->assertNotFound();
@@ -423,6 +425,33 @@ class RecordAgentRequestTest extends TestCase
         $this->travel(61)->seconds();
         $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1'])->get('/llms.txt')->assertOk();
         $this->assertSame(5, AgentRequest::query()->count());
+    }
+
+    public function test_with_the_database_cache_the_limit_costs_one_cache_write_per_request(): void
+    {
+        Schema::create('cache', function (Blueprint $table): void {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->integer('expiration');
+        });
+        config(['cache.default' => 'database', 'site-analytics.agents.max_per_minute' => 3]);
+        $this->travelTo('2026-12-04 10:00:20');
+        $this->get('/llms.txt')->assertOk();
+
+        $counting = [];
+        DB::listen(function ($query) use (&$counting): void {
+            if (str_contains($query->sql, '"cache"') && ! str_contains(implode(' ', $query->bindings), 'visitor-salt') && ! str_contains(implode(' ', $query->bindings), 'paused')) {
+                $counting[] = strtok($query->sql, ' ');
+            }
+        });
+        $this->get('/llms.txt')->assertOk();
+
+        $this->assertSame(['select', 'update'], $counting);
+
+        $this->get('/llms.txt')->assertOk();
+        $this->get('/llms.txt')->assertOk();
+        $this->assertSame(3, AgentRequest::query()->count());
+        $this->assertSame(1, DB::table('cache')->where('key', 'like', '%agent-requests%')->count());
     }
 
     public function test_the_limit_per_ip_address_can_be_lifted(): void

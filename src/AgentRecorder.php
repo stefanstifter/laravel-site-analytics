@@ -8,7 +8,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Stifter\SiteAnalytics\Detection\Agent;
@@ -74,6 +73,13 @@ final class AgentRecorder
      * Cache key that keeps the pause across requests and workers.
      */
     private const PAUSED = 'site-analytics:agent-writes-paused';
+
+    /**
+     * Cache key prefix of the rows an IP address added in a minute, and how long a counter is kept.
+     */
+    private const COUNTER = 'site-analytics:agent-requests:';
+
+    private const COUNTER_SECONDS = 120;
 
     private ?int $pausedAt = null;
 
@@ -215,6 +221,8 @@ final class AgentRecorder
 
     /**
      * Whether this IP address has used up "agents.max_per_minute", so a flood of requests cannot fill the table.
+     * It applies to every recorded request, since a client is free to send a known bot's user agent.
+     * Counted with one cache increment on a key per IP address and clock minute; the first request of a minute sets the key instead.
      */
     private function isOverLimit(Request $request): bool
     {
@@ -224,15 +232,17 @@ final class AgentRecorder
             return false;
         }
 
-        $key = 'site-analytics-agents:'.sha1((string) $request->ip());
+        $key = self::COUNTER.sha1((string) $request->ip()).':'.intdiv(Carbon::now()->getTimestamp(), 60);
+        $count = Cache::increment($key);
 
-        if (RateLimiter::tooManyAttempts($key, (int) $limit)) {
-            return true;
+        // Depending on the cache store, a missing key is not counted (false) or created without an end (1): either way it starts here.
+        if (! is_int($count) || $count <= 1) {
+            Cache::put($key, 1, self::COUNTER_SECONDS);
+
+            return false;
         }
 
-        RateLimiter::hit($key, 60);
-
-        return false;
+        return $count > (int) $limit;
     }
 
     /**
