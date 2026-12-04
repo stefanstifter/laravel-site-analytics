@@ -59,6 +59,10 @@ final class AgentRecorder
      */
     private const STATIC_FILES = ['robots.txt', 'llms.txt', 'llms-full.txt', 'sitemap.xml'];
 
+    private const AGENT_LENGTH = 100;
+
+    private const OPERATOR_LENGTH = 50;
+
     private const MARKDOWN_TYPES = ['text/markdown', 'text/x-markdown'];
 
     /**
@@ -161,9 +165,9 @@ final class AgentRecorder
             'status' => $response->getStatusCode(),
             'format' => $format,
             'via' => $via,
-            'agent' => $agent?->name,
+            'agent' => $agent === null ? null : mb_substr($agent->name, 0, self::AGENT_LENGTH),
             'category' => $agent->category ?? AgentRequest::UNIDENTIFIED,
-            'operator' => $agent?->operator,
+            'operator' => $agent?->operator === null ? null : mb_substr($agent->operator, 0, self::OPERATOR_LENGTH),
             'signature_agent' => $this->signatureAgent($request),
             'host' => $request->getHost(),
         ];

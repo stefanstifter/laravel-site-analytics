@@ -191,6 +191,19 @@ class RecordAgentRequestTest extends TestCase
         $this->assertSame('/evil.example/login.md', AgentRequest::query()->sole()->uri);
     }
 
+    public function test_agent_names_and_operators_from_the_config_are_cut_to_their_columns(): void
+    {
+        config(['site-analytics.agents.user_agents' => [
+            ['pattern' => '/acme-fetcher/i', 'name' => str_repeat('n', 120), 'operator' => str_repeat('o', 70), 'category' => 'coding_agent'],
+        ]]);
+
+        $this->withHeader('User-Agent', 'acme-fetcher/1.0')->get('/llms.txt')->assertOk();
+
+        $agentRequest = AgentRequest::query()->sole();
+        $this->assertSame(str_repeat('n', 100), $agentRequest->agent);
+        $this->assertSame(str_repeat('o', 50), $agentRequest->operator);
+    }
+
     public function test_it_records_head_but_not_post_requests(): void
     {
         $this->call('HEAD', '/llms.txt')->assertOk();
