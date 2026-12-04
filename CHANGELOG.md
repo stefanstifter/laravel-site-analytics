@@ -7,6 +7,7 @@ All notable changes to this package. It follows [Semantic Versioning](https://se
 ### Added
 
 - `page_views.retention_days` to delete old page views with `site-analytics:prune`, "Prune now" and the prune lottery. `null`, the default, keeps them as before.
+- An `analytics_visitor_salts` table for the daily visitor salt. `cache:clear`, `optimize:clear` or a second server with its own cache no longer turn one visitor into two. Older salts are deleted when a new day starts. Run the migrations; until then the salt lives in the cache as before.
 - An index on `analytics_events` (`visitor`, `updated_at`), so recording a search no longer reads every stored search to find the one it continues. Run the migrations.
 
 ### Changed

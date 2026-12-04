@@ -35,6 +35,7 @@ class MigrationsTest extends TestCase
         $this->assertTrue(Schema::hasIndex('analytics_events', ['visitor', 'updated_at']));
         $this->assertTrue(Schema::hasTable('analytics_clicks'));
         $this->assertTrue(Schema::hasTable('analytics_agent_requests'));
+        $this->assertSame(['day', 'salt'], Schema::getColumnListing('analytics_visitor_salts'));
         $this->assertTrue(Schema::hasIndex('analytics_agent_requests', ['kind', 'created_at']));
         $this->assertTrue(Schema::hasIndex('analytics_agent_requests', ['category', 'created_at']));
         $this->assertTrue(Schema::hasIndex('analytics_agent_requests', ['agent', 'created_at']));
@@ -49,6 +50,7 @@ class MigrationsTest extends TestCase
         $this->assertFalse(Schema::hasTable('analytics_events'));
         $this->assertFalse(Schema::hasTable('analytics_clicks'));
         $this->assertFalse(Schema::hasTable('analytics_agent_requests'));
+        $this->assertFalse(Schema::hasTable('analytics_visitor_salts'));
     }
 
     public function test_install_upgrading_from_andreaselia_keeps_its_page_views_and_gains_the_visitor_column(): void
@@ -84,6 +86,7 @@ class MigrationsTest extends TestCase
             '2026_11_24_100000_create_analytics_clicks_table',
             '2026_12_01_100000_create_analytics_agent_requests_table',
             '2026_12_04_100000_add_visitor_index_to_analytics_events_table',
+            '2026_12_04_110000_create_analytics_visitor_salts_table',
         ], DB::table('migrations')->where('batch', 2)->pluck('migration')->all());
         $this->assertTrue(Schema::hasIndex('analytics_events', ['visitor', 'updated_at']));
         $this->assertEqualsCanonicalizing(self::PAGE_VIEW_COLUMNS, Schema::getColumnListing('page_views'));
